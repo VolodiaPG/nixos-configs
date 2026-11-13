@@ -5,10 +5,13 @@ metadata:
   name: freshrss
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   selector:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
+    app.kubernetes.io/component: web
   ports:
     - protocol: TCP
       targetPort: 80

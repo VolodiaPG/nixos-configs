@@ -5,7 +5,14 @@ metadata:
   name: freshrss-database-dump
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
+    app.kubernetes.io/version: "18"
+    app.kubernetes.io/component: backup
+    app.kubernetes.io/part-of: freshrss
+    app.kubernetes.io/managed-by: argocd
+    app.kubernetes.io/created-by: argocd
+    env: production
 spec:
   schedule: "0 0 * * *"
   concurrencyPolicy: Forbid
@@ -18,8 +25,16 @@ spec:
       ttlSecondsAfterFinished: 86400
       template:
         metadata:
+          name: freshrss-database-dump
           labels:
-            app: freshrss-backup
+            app.kubernetes.io/name: freshrss
+            app.kubernetes.io/instance: freshrss
+            app.kubernetes.io/version: "18"
+            app.kubernetes.io/component: backup
+            app.kubernetes.io/part-of: freshrss
+            app.kubernetes.io/managed-by: argocd
+            app.kubernetes.io/created-by: argocd
+            env: production
             netpol/allow-dns: "true"
         spec:
           automountServiceAccountToken: false
@@ -28,6 +43,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             fsGroup: 1001
+            fsGroupChangePolicy: Always
           containers:
             - name: dump
               image: ghcr.io/cloudnative-pg/postgresql:18-standard-trixie@sha256:39add80f5b1e573e2f6b641c66fd1a2f8dede67ca0330e870285bc1078551390
@@ -37,34 +53,60 @@ spec:
                 - -ec
                 - |
                   # Fresh pods are refused until the NetworkPolicy controller syncs their IP.
+                  # Credentials come from files, not env vars, so they stay out of the pod spec.
+                  export PGUSER="$(cat /secrets/username)" PGPASSWORD="$(cat /secrets/password)"
                   until pg_isready -q; do sleep 5; done
                   pg_dump --format=custom --file=/backup/freshrss.tmp.dump
                   mv /backup/freshrss.tmp.dump /backup/freshrss-$(date +%F).dump
               env:
                 - name: PGHOST
-                  valueFrom:
-                    secretKeyRef:
-                      name: freshrss-database-app
-                      key: host
+                  value: freshrss-database-rw
                 - name: PGDATABASE
-                  valueFrom:
-                    secretKeyRef:
-                      name: freshrss-database-app
-                      key: dbname
-                - name: PGUSER
-                  valueFrom:
-                    secretKeyRef:
-                      name: freshrss-database-app
-                      key: username
-                - name: PGPASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: freshrss-database-app
-                      key: password
+                  value: freshrss
+              readinessProbe:
+                exec:
+                  command: [pg_isready, -q]
+                initialDelaySeconds: 5
+                periodSeconds: 10
+              livenessProbe:
+                exec:
+                  command: [pg_isready, -q]
+                initialDelaySeconds: 30
+                periodSeconds: 30
+                failureThreshold: 10
               volumeMounts:
                 - name: backup
                   mountPath: /backup
+                - name: db-credentials
+                  mountPath: /secrets
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - NET_RAW
+                privileged: false
+                readOnlyRootFilesystem: true
+                seccompProfile:
+                  type: RuntimeDefault
+
+              resources:
+                requests:
+                  memory: 256Mi
+                  cpu: 100m
+                limits:
+                  memory: 256Mi
+                  cpu: 1000m
+
           volumes:
             - name: backup
               persistentVolumeClaim:
                 claimName: freshrss-backup
+            - name: db-credentials
+              secret:
+                secretName: freshrss-database-app
+                items:
+                  - key: username
+                    path: username
+                  - key: password
+                    path: password

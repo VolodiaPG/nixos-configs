@@ -3,19 +3,35 @@ kind: Deployment
 metadata:
   name: keycloak
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
+    app.kubernetes.io/version: "26.8.1"
+    app.kubernetes.io/component: server
+    app.kubernetes.io/part-of: keycloak
+    app.kubernetes.io/managed-by: argocd
+    app.kubernetes.io/created-by: argocd
+    env: production
 spec:
   # Run with one replica to save resources. State lives in the database, no volumes needed.
   replicas: 1
   strategy:
-    type: Recreate
+    type: RollingUpdate
   selector:
     matchLabels:
-      app: keycloak
+      app.kubernetes.io/name: keycloak
+      app.kubernetes.io/instance: keycloak
+      app.kubernetes.io/component: server
   template:
     metadata:
       labels:
-        app: keycloak
+        app.kubernetes.io/name: keycloak
+        app.kubernetes.io/instance: keycloak
+        app.kubernetes.io/version: "26.8.1"
+        app.kubernetes.io/component: server
+        app.kubernetes.io/part-of: keycloak
+        app.kubernetes.io/managed-by: argocd
+        app.kubernetes.io/created-by: argocd
+        env: production
         netpol/allow-dns: "true"
         netpol/allow-tailscale-egress: "true"
     spec:
@@ -24,19 +40,18 @@ spec:
         - name: keycloak
           image: quay.io/keycloak/keycloak:26.8.1@sha256:3f3c5f8e03c614774b4bd9173b88391fefa4153bfc010d8012d59ad825377332
           imagePullPolicy: IfNotPresent
-          args:
-            - "start"
+          # Secrets are read from files, so they stay out of the pod spec.
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              export KC_BOOTSTRAP_ADMIN_USERNAME="$(cat /secrets/admin/username)"
+              export KC_BOOTSTRAP_ADMIN_PASSWORD="$(cat /secrets/admin/password)"
+              export KC_DB_URL="$(cat /secrets/database/fqdn-jdbc-uri)"
+              export KC_DB_USERNAME="$(cat /secrets/database/username)"
+              export KC_DB_PASSWORD="$(cat /secrets/database/password)"
+              exec /opt/keycloak/bin/kc.sh start
           env:
-            - name: KC_BOOTSTRAP_ADMIN_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: username
-            - name: KC_BOOTSTRAP_ADMIN_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-admin
-                  key: password
             # In a production environment, add a TLS certificate to Keycloak to either end-to-end encrypt the traffic between
             # the client or Keycloak, or to encrypt the traffic between your proxy and Keycloak.
             # Respect the proxy headers forwarded by the reverse proxy
@@ -63,23 +78,8 @@ spec:
             # Needs to be unique for each Keycloak cluster
             - name: KC_CACHE_EMBEDDED_NETWORK_BIND_ADDRESS
               value: "$(POD_IP)"
-            - name: "KC_DB_URL"
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-database-app
-                  key: fqdn-jdbc-uri
             - name: "KC_DB"
               value: "postgres"
-            - name: "KC_DB_PASSWORD"
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-database-app
-                  key: password
-            - name: "KC_DB_USERNAME"
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-database-app
-                  key: username
           ports:
             - name: http
               containerPort: 8080
@@ -105,6 +105,13 @@ spec:
               port: 9000
             periodSeconds: 10
             failureThreshold: 3
+          volumeMounts:
+            - name: admin-credentials
+              mountPath: /secrets/admin
+              readOnly: true
+            - name: db-credentials
+              mountPath: /secrets/database
+              readOnly: true
           resources:
             limits:
               cpu: 2000m
@@ -112,3 +119,33 @@ spec:
             requests:
               cpu: 500m
               memory: 400Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - NET_RAW
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+      volumes:
+        - name: admin-credentials
+          secret:
+            secretName: keycloak-admin
+            items:
+              - key: username
+                path: username
+              - key: password
+                path: password
+        - name: db-credentials
+          secret:
+            secretName: keycloak-database-app
+            items:
+              - key: fqdn-jdbc-uri
+                path: fqdn-jdbc-uri
+              - key: username
+                path: username
+              - key: password
+                path: password

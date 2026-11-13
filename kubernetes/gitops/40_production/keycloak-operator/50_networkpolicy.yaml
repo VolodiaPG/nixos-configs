@@ -17,7 +17,9 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: keycloak
+              app.kubernetes.io/name: keycloak
+              app.kubernetes.io/instance: keycloak
+              app.kubernetes.io/component: server
       ports:
         - protocol: TCP
           port: 8080

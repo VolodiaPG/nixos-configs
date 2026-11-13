@@ -4,7 +4,8 @@ metadata:
   name: test-keycloak
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
   annotations:
     tailscale.com/tailnet-fqdn: "test-keycloak.goblin-alewife.ts.net"
     tailscale.com/proxy-group: "egress-proxies"
@@ -22,7 +23,8 @@ metadata:
   name: idp
   namespace: production
   labels:
-    app: idp
+    app.kubernetes.io/name: idp
+    app.kubernetes.io/instance: idp
   annotations:
     tailscale.com/tailnet-fqdn: "idp.goblin-alewife.ts.net"
     tailscale.com/proxy-group: "egress-proxies"

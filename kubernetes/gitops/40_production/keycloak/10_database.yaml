@@ -8,6 +8,7 @@ spec:
 
   inheritedMetadata:
     labels:
+      env: production
       netpol/allow-dns: "true"
       netpol/allow-kube-apiserver: "true"
 

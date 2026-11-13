@@ -5,7 +5,14 @@ metadata:
   name: keycloak-database-dump
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
+    app.kubernetes.io/version: "18"
+    app.kubernetes.io/component: backup
+    app.kubernetes.io/part-of: keycloak
+    app.kubernetes.io/managed-by: argocd
+    app.kubernetes.io/created-by: argocd
+    env: production
 spec:
   schedule: "0 0 * * *"
   concurrencyPolicy: Forbid
@@ -19,7 +26,14 @@ spec:
       template:
         metadata:
           labels:
-            app: keycloak-backup
+            app.kubernetes.io/name: keycloak
+            app.kubernetes.io/instance: keycloak
+            app.kubernetes.io/version: "18"
+            app.kubernetes.io/component: backup
+            app.kubernetes.io/part-of: keycloak
+            app.kubernetes.io/managed-by: argocd
+            app.kubernetes.io/created-by: argocd
+            env: production
             netpol/allow-dns: "true"
         spec:
           automountServiceAccountToken: false
@@ -27,6 +41,7 @@ spec:
             runAsUser: 1001
             runAsGroup: 1001
             fsGroup: 1001
+            fsGroupChangePolicy: Always
           restartPolicy: Never
           containers:
             - name: dump
@@ -37,6 +52,8 @@ spec:
                 - -ec
                 - |
                   # Fresh pods are refused until the NetworkPolicy controller syncs their IP.
+                  # Credentials come from files, not env vars, so they stay out of the pod spec.
+                  export PGUSER="$(cat /secrets/username)" PGPASSWORD="$(cat /secrets/password)"
                   until pg_isready -q; do sleep 5; done
                   pg_dump --format=custom --file=/backup/keycloak.tmp.dump
                   mv /backup/keycloak.tmp.dump /backup/keycloak-$(date +%F).dump
@@ -46,20 +63,30 @@ spec:
                   value: keycloak-database-rw
                 - name: PGDATABASE
                   value: keycloak
-                - name: PGUSER
-                  valueFrom:
-                    secretKeyRef:
-                      name: keycloak-database-app
-                      key: username
-                - name: PGPASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: keycloak-database-app
-                      key: password
               volumeMounts:
                 - name: backup
                   mountPath: /backup
+                - name: db-credentials
+                  mountPath: /secrets
+                  readOnly: true
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - NET_RAW
+                privileged: false
+                readOnlyRootFilesystem: true
+                seccompProfile:
+                  type: RuntimeDefault
           volumes:
             - name: backup
               persistentVolumeClaim:
                 claimName: keycloak-backup
+            - name: db-credentials
+              secret:
+                secretName: keycloak-database-app
+                items:
+                  - key: username
+                    path: username
+                  - key: password
+                    path: password

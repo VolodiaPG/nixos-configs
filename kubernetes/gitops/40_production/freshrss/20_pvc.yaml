@@ -4,7 +4,8 @@ metadata:
   name: freshrss-data
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   capacity:
     storage: 1Gi
@@ -25,7 +26,8 @@ metadata:
   name: freshrss-data
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   accessModes:
     - ReadWriteOnce
@@ -39,7 +41,8 @@ kind: PersistentVolume
 metadata:
   name: freshrss-backup
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   capacity:
     storage: 5Gi
@@ -67,7 +70,8 @@ metadata:
   name: freshrss-backup
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   accessModes:
     - ReadWriteOnce

@@ -4,7 +4,8 @@ metadata:
   name: freshrss
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 data:
   TZ: "Europe/Paris"
   # Refresh feeds every 20 minutes
@@ -28,7 +29,8 @@ data:
 ---
 # Mounted read-only as data/config.php. FreshRSS merges it over config.default.php,
 # so only the values that differ from the defaults are listed.
-# Secrets come from the pod environment, so the file holds none.
+# Secrets are read from files under /secrets/db, so the file holds none.
+# The OIDC secrets still come from the pod environment (read by Apache).
 # Changes made in the FreshRSS admin UI cannot be saved: edit this file instead.
 apiVersion: v1
 kind: ConfigMap
@@ -36,17 +38,18 @@ metadata:
   name: freshrss-config
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 data:
   config.php: |
     <?php
     return [
-      'salt' => getenv('FRESHRSS_SALT'),
+      'salt' => trim(file_get_contents('/secrets/env/salt')),
       'db' => [
         'type' => 'pgsql',
         'host' => 'freshrss-database-rw:5432',
-        'user' => getenv('DB_USER'),
-        'password' => getenv('DB_PASSWORD'),
+        'user' => trim(file_get_contents('/secrets/db/username')),
+        'password' => trim(file_get_contents('/secrets/db/password')),
         'base' => 'freshrss',
         'prefix' => 'freshrss_',
       ],

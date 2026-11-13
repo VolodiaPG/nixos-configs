@@ -4,13 +4,16 @@ metadata:
   name: freshrss-app
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
   annotations:
     description: "freshrss pod: ingress from tailnet proxy, egress to the database (DNS, tailscale, WWW come from netpol/* labels)"
 spec:
   podSelector:
     matchLabels:
-      app: freshrss
+      app.kubernetes.io/name: freshrss
+      app.kubernetes.io/instance: freshrss
+      app.kubernetes.io/component: web
   policyTypes:
     - Ingress
     - Egress
@@ -40,7 +43,8 @@ metadata:
   name: freshrss-database
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
   annotations:
     description: "CNPG pods: ingress from peers, operator, freshrss, backup; egress to peers (DNS, kube-apiserver come from netpol/* labels)"
 spec:
@@ -69,10 +73,14 @@ spec:
     - from: # clients
         - podSelector:
             matchLabels:
-              app: freshrss
+              app.kubernetes.io/name: freshrss
+              app.kubernetes.io/instance: freshrss
+              app.kubernetes.io/component: web
         - podSelector:
             matchLabels:
-              app: freshrss-backup
+              app.kubernetes.io/name: freshrss
+              app.kubernetes.io/instance: freshrss
+              app.kubernetes.io/component: backup
       ports:
         - protocol: TCP
           port: 5432
@@ -93,13 +101,17 @@ metadata:
   name: freshrss-backup
   namespace: production
   labels:
-    app: freshrss-backup
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
+    app.kubernetes.io/component: backup
   annotations:
     description: "backup pods: egress to the database (DNS comes from netpol/allow-dns)"
 spec:
   podSelector:
     matchLabels:
-      app: freshrss-backup
+      app.kubernetes.io/name: freshrss
+      app.kubernetes.io/instance: freshrss
+      app.kubernetes.io/component: backup
   policyTypes:
     - Egress
   egress:

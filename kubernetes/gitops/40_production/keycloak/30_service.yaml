@@ -4,7 +4,8 @@ kind: Service
 metadata:
   name: keycloak-clusterip
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
 spec:
   ports:
     - protocol: TCP
@@ -12,5 +13,7 @@ spec:
       targetPort: http
       name: http
   selector:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
+    app.kubernetes.io/component: server
   type: ClusterIP

@@ -4,7 +4,8 @@ metadata:
   name: home
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
 spec:
   realmName: home
   keycloakRef:

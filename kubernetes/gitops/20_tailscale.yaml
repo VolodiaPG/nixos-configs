@@ -27,7 +27,8 @@ metadata:
   name: operator-oauth-bw
   namespace: tailscale-operator
   labels:
-    app: tailscale
+    app.kubernetes.io/name: tailscale
+    app.kubernetes.io/instance: tailscale
 spec:
   organizationId: "49d1baa4-2d05-44af-b41b-b3d301759bbe"
   secretName: operator-oauth

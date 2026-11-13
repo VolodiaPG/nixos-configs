@@ -4,7 +4,8 @@ metadata:
   name: test-rss
   namespace: production
   labels:
-    app: test-freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
   annotations:
     tailscale.com/proxy-group: ingress-proxies
     tailscale.com/tags: tag:k8s

@@ -5,7 +5,8 @@ metadata:
   name: keycloak
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
 spec:
   url: http://keycloak-clusterip:8080
   secret: keycloak-admin

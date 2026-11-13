@@ -4,18 +4,34 @@ metadata:
   name: freshrss
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
+    app.kubernetes.io/version: "1.30.4"
+    app.kubernetes.io/component: web
+    app.kubernetes.io/part-of: freshrss
+    app.kubernetes.io/managed-by: argocd
+    app.kubernetes.io/created-by: argocd
+    env: production
 spec:
   strategy:
-    type: Recreate
+    type: RollingUpdate
   replicas: 1
   selector:
     matchLabels:
-      app: freshrss
+      app.kubernetes.io/name: freshrss
+      app.kubernetes.io/instance: freshrss
+      app.kubernetes.io/component: web
   template:
     metadata:
       labels:
-        app: freshrss
+        app.kubernetes.io/name: freshrss
+        app.kubernetes.io/instance: freshrss
+        app.kubernetes.io/version: "1.30.4"
+        app.kubernetes.io/component: web
+        app.kubernetes.io/part-of: freshrss
+        app.kubernetes.io/managed-by: argocd
+        app.kubernetes.io/created-by: argocd
+        env: production
         netpol/allow-dns: "true"
         netpol/allow-tailscale-egress: "true"
         netpol/allow-www-egress: "true"
@@ -47,6 +63,9 @@ spec:
                 - SETGID
                 - DAC_OVERRIDE
                 - NET_BIND_SERVICE
+            readOnlyRootFilesystem: true
+            runAsGroup: 1000
+            runAsNonRoot: true
           volumeMounts:
             - name: data
               mountPath: /var/www/FreshRSS/data
@@ -57,6 +76,12 @@ spec:
             - name: config
               mountPath: /var/www/FreshRSS/data/config.php
               subPath: config.php
+              readOnly: true
+            - name: db-credentials
+              mountPath: /secrets/db
+              readOnly: true
+            - name: app-secrets
+              mountPath: /secrets/env
               readOnly: true
           startupProbe:
             httpGet:
@@ -79,25 +104,6 @@ spec:
             - configMapRef:
                 name: freshrss
           env:
-            - name: DB_USER
-              valueFrom:
-                secretKeyRef:
-                  name: freshrss-database-app
-                  key: username
-
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: freshrss-database-app
-                  key: password
-
-            # Read by data/config.php (see the freshrss-config ConfigMap).
-            - name: FRESHRSS_SALT
-              valueFrom:
-                secretKeyRef:
-                  name: freshrss-env
-                  key: salt
-
             - name: OIDC_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -116,3 +122,17 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: freshrss-data
+        - name: db-credentials
+          secret:
+            secretName: freshrss-database-app
+            items:
+              - key: username
+                path: username
+              - key: password
+                path: password
+        - name: app-secrets
+          secret:
+            secretName: freshrss-env
+            items:
+              - key: salt
+                path: salt

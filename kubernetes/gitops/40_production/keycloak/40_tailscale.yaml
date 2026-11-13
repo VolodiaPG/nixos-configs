@@ -4,7 +4,8 @@ metadata:
   name: test-keycloak
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
   annotations:
     # Allow direct access within the cluster
     tailscale.com/experimental-forward-cluster-traffic-via-ingress: "true"

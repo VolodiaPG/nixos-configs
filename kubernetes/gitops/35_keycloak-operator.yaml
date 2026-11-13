@@ -18,6 +18,7 @@ spec:
         clusterReconciliationEnabled: false
         podLabels:
           app: keycloak-operator
+          env: production
           netpol/allow-dns: "true"
           netpol/allow-kube-apiserver: "true"
   destination:

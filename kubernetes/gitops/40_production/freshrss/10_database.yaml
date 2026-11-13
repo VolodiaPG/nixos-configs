@@ -4,12 +4,14 @@ metadata:
   name: freshrss-database
   namespace: production
   labels:
-    app: freshrss
+    app.kubernetes.io/name: freshrss
+    app.kubernetes.io/instance: freshrss
 spec:
   instances: 1
 
   inheritedMetadata:
     labels:
+      env: production
       netpol/allow-dns: "true"
       netpol/allow-kube-apiserver: "true"
 

@@ -4,13 +4,16 @@ metadata:
   name: keycloak-app
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
   annotations:
     description: "keycloak pod: ingress from tailnet proxy, egress to the database (DNS, kube-apiserver come from netpol/* labels)"
 spec:
   podSelector:
     matchLabels:
-      app: keycloak
+      app.kubernetes.io/name: keycloak
+      app.kubernetes.io/instance: keycloak
+      app.kubernetes.io/component: server
   policyTypes:
     - Ingress
     - Egress
@@ -47,7 +50,8 @@ metadata:
   name: keycloak-database
   namespace: production
   labels:
-    app: keycloak
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
   annotations:
     description: "CNPG pods: ingress from peers, operator, keycloak, backup; egress to peers (DNS, kube-apiserver come from netpol/* labels)"
 spec:
@@ -76,10 +80,14 @@ spec:
     - from: # clients
         - podSelector:
             matchLabels:
-              app: keycloak
+              app.kubernetes.io/name: keycloak
+              app.kubernetes.io/instance: keycloak
+              app.kubernetes.io/component: server
         - podSelector:
             matchLabels:
-              app: keycloak-backup
+              app.kubernetes.io/name: keycloak
+              app.kubernetes.io/instance: keycloak
+              app.kubernetes.io/component: backup
       ports:
         - protocol: TCP
           port: 5432
@@ -100,13 +108,17 @@ metadata:
   name: keycloak-backup
   namespace: production
   labels:
-    app: keycloak-backup
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/instance: keycloak
+    app.kubernetes.io/component: backup
   annotations:
     description: "backup pods: egress to the database (DNS comes from netpol/allow-dns)"
 spec:
   podSelector:
     matchLabels:
-      app: keycloak-backup
+      app.kubernetes.io/name: keycloak
+      app.kubernetes.io/instance: keycloak
+      app.kubernetes.io/component: backup
   policyTypes:
     - Egress
   egress:
