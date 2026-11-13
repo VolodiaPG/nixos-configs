@@ -6,7 +6,9 @@
     "CAVEMAN_DEFAULT_MODE": "ultra"
   },
   "permissions": {
-    "allow": ["mcp__codegraph__*"]
+    "allow": [
+      "mcp__codegraph__*"
+    ]
   },
   "hooks": {
     "PreToolUse": [

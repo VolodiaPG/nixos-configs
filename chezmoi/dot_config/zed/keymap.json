@@ -1,18 +1,99 @@
 // Zed keymap
 //
+// Mirrors the nvim config (chezmoi/dot_config/nvim/.../keymaps.lua).
+// Leader is <space>, like nvim.
+//
 // For information on binding keys, see the Zed
 // documentation: https://zed.dev/docs/key-bindings
 //
 // To see the default key bindings run `zed: open default keymap`
 // from the command palette.
 [
+  // Pane navigation: nvim <C-h/j/k/l>
   {
-    "context": "Editor || Terminal || ProjectPanel",
+    "context": "(Editor && vim_mode != insert) || Terminal || ProjectPanel || GitPanel || OutlinePanel",
     "bindings": {
       "ctrl-h": "workspace::ActivatePaneLeft",
       "ctrl-l": "workspace::ActivatePaneRight",
       "ctrl-k": "workspace::ActivatePaneUp",
       "ctrl-j": "workspace::ActivatePaneDown",
+    },
+  },
+  // Vertical panels in the left dock: ctrl-j goes down, ctrl-k goes up
+  // (explorer -> git -> outline).
+  {
+    "context": "ProjectPanel && not_editing",
+    "bindings": {
+      "ctrl-j": "git_panel::ToggleFocus",
+    },
+  },
+  {
+    "context": "GitPanel",
+    "bindings": {
+      "ctrl-k": "project_panel::ToggleFocus",
+      "ctrl-j": "outline_panel::ToggleFocus",
+    },
+  },
+  {
+    "context": "OutlinePanel",
+    "bindings": {
+      "ctrl-k": "git_panel::ToggleFocus",
+    },
+  },
+  // Normal mode: nvim keymaps.lua
+  {
+    "context": "Editor && vim_mode == normal && !menu",
+    "bindings": {
+      "ctrl-s": "workspace::Save",
+      // <S-l> / <S-h>: next / previous buffer
+      "shift-l": "pane::ActivateNextItem",
+      "shift-h": "pane::ActivatePreviousItem",
+      // <C-arrows>: resize windows
+      "ctrl-up": "vim::ResizePaneUp",
+      "ctrl-down": "vim::ResizePaneDown",
+      "ctrl-left": "vim::ResizePaneLeft",
+      "ctrl-right": "vim::ResizePaneRight",
+      // <leader>d: delete without yanking
+      "space d": ["workspace::SendKeystrokes", "\" _ d"],
+      // Docks
+      "space t": "project_panel::ToggleFocus",
+      "space x": "workspace::ToggleRightDock",
+      // Diagnostics
+      "space e": "editor::Hover",
+      "space l": "diagnostics::Deploy",
+      // LSP
+      "space r n": "editor::Rename",
+      "space c a": "editor::ToggleCodeActions",
+      "space d s": "outline::Toggle",
+      "space w s": "project_symbols::Toggle",
+      // Telescope: <leader>s*
+      "space s f": "file_finder::Toggle",
+      "space s b": "tab_switcher::ToggleAll",
+      "space s g": "workspace::NewSearch",
+      "space s p": "workspace::NewSearch",
+      "space s w": "workspace::NewSearch",
+      "space s d": "diagnostics::Deploy",
+      "space s s": "project_symbols::Toggle",
+      "space s k": "zed::OpenKeymap",
+      "space /": "buffer_search::Deploy",
+      // Gitsigns: <leader>g*
+      "space g g": "git_panel::ToggleFocus",
+      "space g s": "git::ToggleStaged",
+      "space g S": "git::StageAll",
+      "space g r": "git::Restore",
+      "space g R": "git::RestoreFile",
+      "space g p": "editor::ToggleSelectedDiffHunks",
+      "space g d": "editor::ToggleSelectedDiffHunks",
+      "space g b": "git::Blame",
+    },
+  },
+  // Visual mode
+  {
+    "context": "Editor && vim_mode == visual",
+    "bindings": {
+      "space d": ["workspace::SendKeystrokes", "\" _ d"],
+      "space g s": "git::ToggleStaged",
+      "space g r": "git::Restore",
     },
   },
 ]
