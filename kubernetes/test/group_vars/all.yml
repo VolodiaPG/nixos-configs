@@ -1,0 +1,4 @@
+# Shared with the localhost play that downloads the airgap artifacts.
+k3s_version: v1.37.1+k3s1
+# Airgap install: artifacts are downloaded once to airgap_dir, then copied to the node.
+airgap_dir: "{{ inventory_dir }}/airgap"

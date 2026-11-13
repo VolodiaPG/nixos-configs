@@ -1,3 +1,56 @@
+- name: Fetch k3s airgap artifacts
+  hosts: k3s_cluster
+  gather_facts: true
+  vars:
+    k3s_release_url: "https://github.com/k3s-io/k3s/releases/download/{{ k3s_version | urlencode }}"
+    # Same mapping as the k3s.orchestration airgap role.
+    arch_names: { aarch64: arm64, armv7l: arm, x86_64: amd64 }
+    airgap_archs: >-
+      {{ ansible_play_hosts
+         | map('extract', hostvars, ['ansible_facts', 'architecture'])
+         | map('extract', arch_names)
+         | unique | list }}
+  tasks:
+    - name: Create airgap directory
+      delegate_to: localhost
+      run_once: true
+      ansible.builtin.file:
+        path: "{{ airgap_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Find airgap artifacts
+      delegate_to: localhost
+      run_once: true
+      ansible.builtin.stat:
+        path: "{{ airgap_dir }}/{{ item }}"
+      loop: >-
+        {{ airgap_archs | map('regex_replace', '^', 'k3s-') | list
+           + airgap_archs | map('regex_replace', '^(.*)$', 'k3s-airgap-images-\1.tar.zst') | list }}
+      register: airgap_stat
+
+    - name: Report airgap artifacts
+      delegate_to: localhost
+      run_once: true
+      ansible.builtin.debug:
+        msg: "{{ item.item }}: {{ 'already downloaded, skipping' if item.stat.exists else 'missing, downloading from ' ~ k3s_release_url }}"
+      loop: "{{ airgap_stat.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Download missing k3s binary and airgap images
+      delegate_to: localhost
+      run_once: true
+      ansible.builtin.get_url:
+        url: "{{ k3s_release_url }}/{{ item.item }}"
+        dest: "{{ airgap_dir }}/{{ item.item }}"
+        mode: "0755"
+        timeout: 300
+      loop: "{{ airgap_stat.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: not item.stat.exists
+
 - name: Install k3s
   ansible.builtin.import_playbook: k3s.orchestration.site
 
