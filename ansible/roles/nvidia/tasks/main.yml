@@ -1,9 +1,8 @@
 ---
-# nvidia: msi-only NVIDIA remainder (PLAN.MD task 4.5). Nobara's NVIDIA
-# edition ships the proprietary driver already -- this role does NOT
-# install/build any driver. It only ports what's genuinely msi-specific
-# from configurations/nixos/msi/configuration.nix: the nouveau/iTCO_wdt
-# blacklist and the nvidia-frequency clock-ramp workaround.
+# nvidia: NVIDIA driver on Ubuntu, plus the msi-specific remainder (PLAN.MD
+# task 4.5) from configurations/nixos/msi/configuration.nix: the
+# nouveau/iTCO_wdt blacklist and the nvidia-frequency clock-ramp workaround.
+# Lives in the work layer: the GPU drives the desktop, gaming or not.
 #
 # NOT ported (from modules/nixos/nvidia.nix): cudaSupport/CUDA nixpkgs
 # variant, virtualisation.docker CDI settings, nvidia-container-toolkit,
@@ -58,6 +57,14 @@
     - ansible_facts['system'] == 'Linux'
     - nvidia_present
   block:
+    # --- driver -------------------------------------------------------------
+    - name: "Driver | install NVIDIA {{ nvidia_driver_version }} (open modules, prebuilt)"
+      ansible.builtin.apt:
+        name: "{{ nvidia_driver_packages }}"
+        state: present
+        cache_valid_time: 3600
+      notify: reboot required
+
     # --- blacklist nouveau + iTCO_wdt -------------------------------------
     - name: "Blacklist | write modprobe.d drop-in (nouveau, iTCO_wdt)"
       ansible.builtin.template:
@@ -66,7 +73,7 @@
         owner: root
         group: root
         mode: "0644"
-      notify: "regenerate dracut initramfs"
+      notify: "regenerate initramfs"
 
     # --- clock-ramp workaround ---------------------------------------------
     - name: "Clock lock | write nvidia-frequency.service unit"
@@ -81,9 +88,19 @@
         - "reload systemd units"
         - "restart nvidia-frequency"
 
-    - name: "Clock lock | enable and start nvidia-frequency.service"
+    # On the run that installs the driver, the module is not loaded until
+    # the reboot, nvidia-smi fails, and so would starting the unit. Enable
+    # it either way; start it only once the driver answers.
+    - name: "Clock lock | is the driver loaded?"
+      ansible.builtin.command: "{{ nvidia_smi_bin }} -L"
+      register: _nvidia_smi
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: "Clock lock | enable nvidia-frequency.service (start once the driver is loaded)"
       ansible.builtin.systemd_service:
         name: nvidia-frequency.service
         enabled: true
-        state: started
+        state: "{{ 'started' if _nvidia_smi.rc == 0 else omit }}"
         daemon_reload: "{{ _nvidia_frequency_unit.changed }}"

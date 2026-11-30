@@ -14,29 +14,19 @@
       ansible.builtin.package_facts:
         manager: auto
 
-    # --- locale / keymap / timezone -----------------------------------
-    # NOTE (ordering): fr_FR.UTF-8 needs glibc-langpack-fr, a dnf package
-    # installed by roles/pkgs. playbooks/linux.yml runs nix, pkgs, base,
-    # users, ... so the langpack is already installed by the time this
-    # runs. (This role was originally written to run before pkgs, which
-    # produced "Cannot set LC_ALL to default locale" warnings on a
-    # from-scratch first run; the reorder is what fixed that.) Writing
-    # /etc/locale.conf is just a text file write and never fails either
-    # way, so the role is still safe to run standalone.
-    - name: base | write /etc/locale.conf (fr_FR.UTF-8)
+    # --- locale / timezone ---------------------------------------------
+    # fr_FR.UTF-8 must be generated before anything can use it. `locales`
+    # comes from roles/pkgs, which runs before this role.
+    - name: base | generate locales
+      community.general.locale_gen:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ base_locale_gen }}"
+
+    - name: base | write {{ base_locale_conf_path }} (fr_FR.UTF-8)
       ansible.builtin.template:
         src: locale.conf.j2
-        dest: /etc/locale.conf
-        owner: root
-        group: root
-        mode: "0644"
-
-    - name: base | set console keymap (vconsole)
-      ansible.builtin.lineinfile:
-        path: /etc/vconsole.conf
-        regexp: '^KEYMAP='
-        line: "KEYMAP={{ base_console_keymap }}"
-        create: true
+        dest: "{{ base_locale_conf_path }}"
         owner: root
         group: root
         mode: "0644"
@@ -144,13 +134,10 @@
       notify: Restart systemd-journald
 
     # --- disable the competing OOM daemon -----------------------------
-    # Not mentioned in PLAN.MD's task 4.2 summary, but present in
-    # base.nix (systemd.oomd.enable = false) right next to the earlyoom
-    # block, with the comment "Disable competing default OOM daemon" -
-    # i.e. it's part of the earlyoom setup, not a standalone thing. Fedora
-    # Workstation/Nobara likely doesn't ship systemd-oomd at all (that's
-    # more of an Ubuntu default), hence the existence check instead of an
-    # unconditional systemd task that would hard-fail on a missing unit.
+    # Present in base.nix (systemd.oomd.enable = false) right next to the
+    # earlyoom block, with the comment "Disable competing default OOM
+    # daemon". The Ubuntu Desktop image enables systemd-oomd; the existence
+    # check keeps this from hard-failing on an install without it.
     - name: base | check whether systemd-oomd unit exists
       ansible.builtin.stat:
         path: /usr/lib/systemd/system/systemd-oomd.service

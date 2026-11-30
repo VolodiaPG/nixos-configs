@@ -6,12 +6,12 @@ svp_install_dir: /opt/svp
 
 # Runtime dependencies from https://www.svp-team.com/wiki/SVP:Linux.
 # SVP bundles its own Qt, Python 3.12, VapourSynth and mpv (the archives
-# below), so only these come from dnf. bsdtar unpacks the .7z archives.
-svp_dnf_packages:
-  - bsdtar
+# below), so only these come from apt. bsdtar unpacks the .7z archives.
+svp_apt_packages:
+  - libarchive-tools # bsdtar
   - lsof # SVPManager finds running mpv instances with it
-  - ocl-icd # OpenCL loader, for GPU-accelerated SVPflow
-  - xcb-util-cursor # libxcb-cursor0 in the upstream docs
+  - ocl-icd-libopencl1 # OpenCL loader, for GPU-accelerated SVPflow
+  - libxcb-cursor0
   - xdg-utils # add-menuitem.sh uses xdg-desktop-menu
 
 # The components the official installer (svp4-linux.run) picks for

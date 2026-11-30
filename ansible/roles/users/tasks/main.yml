@@ -101,13 +101,13 @@
     - name: users | authorized_keys for {{ username }}
       ansible.posix.authorized_key:
         user: "{{ username }}"
-        key: "{{ ssh_keys | join('\n') }}"
+        key: "{{ (ssh_keys + users_extra_ssh_keys) | join('\n') }}"
         exclusive: true
         state: present
 
     - name: users | authorized_keys for root
       ansible.posix.authorized_key:
         user: root
-        key: "{{ ssh_keys | join('\n') }}"
+        key: "{{ (ssh_keys + users_extra_ssh_keys) | join('\n') }}"
         exclusive: true
         state: present

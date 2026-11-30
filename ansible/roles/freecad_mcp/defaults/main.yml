@@ -1,7 +1,11 @@
 ---
 freecad_mcp_repo: "git@github.com:neka-nat/freecad-mcp.git"
 # FreeCAD's per-user data dir. Its Mod/ subdir is scanned for workbenches.
-freecad_data_dir: "{{ home_dir }}/{{ 'Library/Application Support/FreeCAD' if ansible_system == 'Darwin' else '.local/share/FreeCAD' }}"
+# Linux: FreeCAD is the org.freecad.FreeCAD Flatpak (not in the Ubuntu
+# 26.04 archive), whose XDG_DATA_HOME is inside ~/.var/app. The clone below
+# lives in the same directory, so the Mod/ symlink resolves inside the
+# sandbox.
+freecad_data_dir: "{{ home_dir }}/{{ 'Library/Application Support/FreeCAD' if ansible_system == 'Darwin' else '.var/app/org.freecad.FreeCAD/data/FreeCAD' }}"
 # The repo is not itself a workbench: the addon is its addon/FreeCADMCP
 # subdir, so clone outside Mod/ and link that subdir in.
 freecad_mcp_src_dir: "{{ freecad_data_dir }}/freecad-mcp"

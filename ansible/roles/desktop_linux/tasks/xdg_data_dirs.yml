@@ -1,0 +1,45 @@
+---
+# Nix-profile XDG data discovery.
+#
+# roles/pkgs installs nix_profile_packages with `nix profile add`, which puts
+# their share/ payloads (desktop entries such as android-mic's, icons, shell
+# completions) under ~/.nix-profile/share, not /usr/share or
+# ~/.local/share. A graphical session started by GDM does not have that
+# directory on XDG_DATA_DIRS, so the GNOME app grid and search do not list
+# those apps.
+#
+# Fix: a system-wide systemd environment.d(5) drop-in. Files under
+# /etc/environment.d/*.conf are read by every user's `systemd --user`
+# instance at session start (the path GDM's pam_systemd login goes
+# through). `%h` is expanded per-session to the user's home directory by
+# systemd itself.
+#
+# environment.d assignments replace a key outright rather than append, so
+# the usual /usr/local/share:/usr/share fallback is spelled out. Flatpak's
+# own user-environment generator runs after environment.d and appends its
+# export directories, so Flatpak apps stay visible. Takes effect at the next
+# login.
+
+- name: "XDG_DATA_DIRS | ensure /etc/environment.d exists"
+  ansible.builtin.file:
+    path: /etc/environment.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
+- name: "XDG_DATA_DIRS | expose ~/.nix-profile/share to every graphical session"
+  ansible.builtin.copy:
+    dest: "/etc/environment.d/{{ desktop_linux_xdg_data_dirs_conf_name }}"
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      # Managed by Ansible (roles/desktop_linux). Do not edit by hand.
+      #
+      # Makes nix-profile-installed XDG data (inventory/group_vars/work.yml
+      # nix_profile_packages) discoverable by GNOME and any other XDG-spec
+      # app. See ansible/roles/desktop_linux/tasks/xdg_data_dirs.yml.
+      XDG_DATA_DIRS={{ desktop_linux_nix_profile_share_glob }}:/usr/local/share:/usr/share
+  become: true

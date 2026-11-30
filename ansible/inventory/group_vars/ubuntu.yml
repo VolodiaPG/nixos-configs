@@ -1,0 +1,25 @@
+---
+# Distro plumbing for Ubuntu hosts, shared by every layer. Package LISTS are
+# not here: they belong to a layer (group_vars/work.yml, gaming.yml).
+#
+# Target: the official Ubuntu Desktop 26.04 LTS image ("resolute", GNOME),
+# default install. Package names were checked against the ubuntu:26.04
+# image (apt-cache policy, 2026-11-30).
+
+# Extra apt repositories, as deb822 sources (roles/pkgs, tasks/apt.yml).
+# Only for packages Ubuntu does not ship, or ships too old:
+#   tailscale  not in the Ubuntu archive.
+#   syncthing  Ubuntu has 1.29. The macbook runs 2.x (Homebrew) and 2.x
+#              moved the index to SQLite, so a 2.x state directory cannot
+#              be opened by 1.x. stable-v2 keeps both machines on 2.x.
+apt_repositories:
+  - name: tailscale
+    uris: https://pkgs.tailscale.com/stable/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+  - name: syncthing
+    uris: https://apt.syncthing.net/
+    suites: syncthing
+    components: stable-v2
+    signed_by: https://syncthing.net/release-key.gpg

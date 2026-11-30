@@ -3,8 +3,9 @@ _k_friendly_name=Gestion des activités
 switch-to-activity-3d6fe6f7-d500-49d8-982d-9dc4d39bf77e=none,none,Passer à l'activité « Défaut »
 
 [KDE Keyboard Layout Switcher]
-Switch to Last-Used Keyboard Layout=Meta+Alt+L,Meta+Alt+L,Switch to Last-Used Keyboard Layout
-Switch to Next Keyboard Layout=Meta+Alt+K,Meta+Alt+K,Switch to Next Keyboard Layout
+Switch keyboard layout to Français (variante)=none,none,Passer à la disposition de clavier Français (variante)
+Switch to Last-Used Keyboard Layout=Meta+Alt+L,Meta+Alt+L,Basculer vers la dernière disposition de clavier
+Switch to Next Keyboard Layout=Meta+Alt+K,Meta+Alt+K,Passer à la disposition de clavier suivante
 _k_friendly_name=Commutateur de dispositions de clavier
 
 [kaccess]

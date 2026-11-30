@@ -1,40 +1,31 @@
 ---
-# pkgs: platform-dispatching package role (PLAN.MD task 3.1).
+# pkgs: platform-dispatching package role.
 #
-# Nobara (the only Linux group member today, see inventory/hosts.yml):
-# RPM Fusion -> COPR -> dnf (incl. chezmoi + chezmoi_modify_manager) ->
-# nix-profile -> flatpak. Ordered so a repo/COPR is always enabled before
-# anything from it is installed.
+# Ubuntu (work layer): vendor apt repos -> apt -> vendor .debs ->
+# chezmoi_modify_manager -> nix-profile -> flatpak -> upstream installers.
+# Ordered so a repository is always added before anything from it is
+# installed. The gaming layer's packages are not installed here: roles/gaming
+# owns them (group_vars/gaming.yml).
 #
 # Darwin: nix-profile packages and upstream installers only. roles/homebrew
 # owns everything Homebrew packages (inventory/group_vars/darwin.yml).
-#
-# Package name lists themselves live in inventory/group_vars/nobara.yml,
-# not here — see that file's header for provenance (docs/migration/
-# package-map.md) and the discrepancies found while populating it.
 
-- name: pkgs | Nobara package installation
+- name: pkgs | Ubuntu package installation
   when: ansible_system == 'Linux'
   block:
-    - name: pkgs | RPM Fusion (map §2)
-      ansible.builtin.include_tasks: rpmfusion.yml
+    - name: pkgs | vendor apt repositories, apt packages and .debs
+      ansible.builtin.include_tasks: apt.yml
 
-    - name: pkgs | COPR (map §3)
-      ansible.builtin.include_tasks: copr.yml
+    - name: pkgs | chezmoi_modify_manager (pinned GitHub release)
+      ansible.builtin.include_tasks: cmm.yml
 
-    - name: pkgs | dnf packages + chezmoi/chezmoi_modify_manager (map §1/§1b/§6)
-      ansible.builtin.include_tasks: dnf.yml
-
-    - name: pkgs | nix-profile packages (map §5)
+    - name: pkgs | nix-profile packages
       ansible.builtin.include_tasks: nix.yml
 
-    # flatpak.yml (task 3.2, map §4) is owned by a separate agent working
-    # in parallel. Guarded on file existence so this role degrades to a
-    # no-op for that step rather than failing if it ever goes missing.
-    - name: pkgs | flatpak remotes, packages and GTK override (task 3.2)
+    - name: pkgs | flatpak remotes, packages and GTK override
       ansible.builtin.include_tasks: flatpak.yml
 
-    - name: pkgs | upstream installers (claude-code, codegraph, rtk)
+    - name: pkgs | upstream installers
       ansible.builtin.include_tasks: upstream.yml
 
 # roles/homebrew owns everything Homebrew packages. What it does not

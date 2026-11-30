@@ -1,0 +1,49 @@
+---
+# WORK layer. Configures a default Ubuntu Desktop 26.04 install (GNOME) as
+# the desktop used for work. Every Linux desktop gets this;
+# playbooks/gaming.yml adds the gaming layer on top of it.
+- name: Work layer (Ubuntu Desktop)
+  hosts: work
+  gather_facts: true
+  # Order matters:
+  #   ubuntu_base  first: apt components, helper packages, ufw removal.
+  #   nix          before pkgs: pkgs needs the Nix binary for nix_profile_packages.
+  #   pkgs         before most roles: they configure what it installs
+  #                (fail2ban, earlyoom, zsh, docker, tailscale, syncthing, ...).
+  roles:
+    - { role: ubuntu_base, tags: ubuntu_base }
+    - { role: nix, tags: nix }
+    - { role: pkgs, tags: pkgs }
+    # After pkgs (npm, and Claude Code's upstream installer).
+    - { role: claude_wrapper, tags: claude_wrapper }
+    - { role: base, tags: base }
+    - { role: users, tags: users }
+    # After users: the syncthing user unit relies on lingering being enabled.
+    - { role: syncthing, tags: syncthing }
+    - { role: shell, tags: shell }
+    - { role: networking, tags: networking }
+    - { role: vpn, tags: vpn }
+    - { role: audio, tags: audio }
+    - { role: virtualization, tags: virtualization }
+    - { role: desktop_linux, tags: desktop_linux }
+    # After pkgs (FreeCAD Flatpak).
+    - { role: freecad_mcp, tags: freecad_mcp }
+    - { role: ssh_agent, tags: ssh_agent }
+    - { role: nvidia, tags: nvidia }
+    - { role: secrets, tags: secrets }
+    - { role: chezmoi, tags: chezmoi }
+
+  post_tasks:
+    # Ubuntu's own convention: apt (kernel updates) and roles/nvidia (driver
+    # install) touch this file.
+    - name: work | check whether a reboot is pending
+      ansible.builtin.stat:
+        path: /run/reboot-required
+      register: _work_reboot_required
+
+    - name: work | reboot required
+      ansible.builtin.debug:
+        msg: >-
+          /run/reboot-required exists: reboot this host to finish the run
+          (NVIDIA driver or a kernel update).
+      when: _work_reboot_required.stat.exists

@@ -1,5 +1,5 @@
 ---
-# svp: SmoothVideo Project 4 (SVPManager) with RIFE, msi only.
+# svp: SmoothVideo Project 4 (SVPManager) with RIFE. Gaming layer.
 #
 # The official installer (svp4-linux.run) is a Qt Installer Framework 3.1
 # GUI. That IFW version has no unattended `install` command. So this role
@@ -20,8 +20,8 @@
 
 - name: "svp | install runtime dependencies"
   become: true
-  ansible.builtin.dnf:
-    name: "{{ svp_dnf_packages }}"
+  ansible.builtin.apt:
+    name: "{{ svp_apt_packages }}"
     state: present
 
 - name: "svp | read the installed archive list"
@@ -106,9 +106,9 @@
 # SVP only works with its bundled mpv, which is built against the bundled
 # VapourSynth and Python 3.12 ("DO NOT install mpv via package manager",
 # wiki/SVP:Linux). /usr/local/bin comes before /usr/bin in PATH, so these
-# shadow Nobara's mpv for the shell and for mpv.desktop (Exec=mpv).
-# Nobara's mpv package stays installed for its desktop file and MIME
-# associations.
+# shadow Ubuntu's mpv for the shell and for mpv.desktop (Exec=mpv).
+# Ubuntu's mpv package (work layer) stays installed for its desktop file and
+# MIME associations.
 - name: "svp | put SVPManager and SVP's mpv on PATH"
   become: true
   ansible.builtin.file:

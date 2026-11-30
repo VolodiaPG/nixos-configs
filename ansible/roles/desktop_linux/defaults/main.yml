@@ -2,9 +2,8 @@
 # Defaults for the desktop_linux role. Do not duplicate anything from
 # group_vars/all/main.yml here.
 
-# Task 3.3 (fonts). font_packages itself lives in
-# group_vars/desktop.yml (shared with macbook; see that file's comment for
-# why). This default is only a safety net so fonts.yml doesn't fail with an
+# Task 3.3 (fonts). font_packages itself lives in group_vars/work.yml. This
+# default is only a safety net so fonts.yml doesn't fail with an
 # undefined variable if group_vars is ever skipped (e.g. ansible-playbook
 # run with --limit against a stray inventory).
 font_packages: []
@@ -26,6 +25,19 @@ comic_code_required: true
 kanata_config_src: "{{ playbook_dir }}/../../static/kanata.lisp"
 kanata_config_path: "{{ home_dir }}/.config/kanata/kanata.lisp"
 kanata_unit_path: "{{ home_dir }}/.config/systemd/user/kanata.service"
-# terra's kanata package (group_vars/nobara.yml dnf_packages), installed
-# under the native-first policy. It was a nix-profile path before.
+# Ubuntu's kanata package (group_vars/work.yml apt_packages).
 kanata_bin_path: /usr/bin/kanata
+
+# System keyboard layout (tasks/xkb.yml): console, GDM, and the default
+# input source of a GNOME session that has not picked its own. Ubuntu keeps
+# it in /etc/default/keyboard.
+desktop_linux_xkb:
+  XKBLAYOUT: fr
+  XKBVARIANT: oss
+  XKBOPTIONS: "eurosign:e"
+
+# Nix-profile XDG data (tasks/xdg_data_dirs.yml). `%h` is a systemd
+# environment.d specifier (the user's home), not Jinja — do not template it.
+desktop_linux_nix_profile_share_glob: "%h/.nix-profile/share"
+# Sorts after anything distro-shipped in /etc/environment.d.
+desktop_linux_xdg_data_dirs_conf_name: "90-nix-profile-xdg-data-dirs.conf"

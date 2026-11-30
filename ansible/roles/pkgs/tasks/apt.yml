@@ -1,0 +1,45 @@
+---
+# apt: vendor repositories (group_vars/ubuntu.yml apt_repositories), the
+# work layer's package list and vendor .debs (group_vars/work.yml).
+#
+# deb822_repository downloads each signed_by URL into /etc/apt/keyrings and
+# writes /etc/apt/sources.list.d/<name>.sources. It needs python3-debian,
+# which roles/ubuntu_base installs.
+
+- name: Add vendor apt repositories
+  ansible.builtin.deb822_repository:
+    name: "{{ item.name }}"
+    types: deb
+    uris: "{{ item.uris }}"
+    suites: "{{ item.suites }}"
+    components: "{{ item.components }}"
+    signed_by: "{{ item.signed_by }}"
+    state: present
+  become: true
+  loop: "{{ apt_repositories | default([]) }}"
+  loop_control:
+    label: "{{ item.name }}"
+  register: _pkgs_apt_repos
+
+- name: Refresh the apt cache after a repository change
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+  when: _pkgs_apt_repos is changed
+
+- name: Install apt packages
+  ansible.builtin.apt:
+    name: "{{ apt_packages | default([]) }}"
+    state: present
+    cache_valid_time: 3600
+  become: true
+  when: (apt_packages | default([])) | length > 0
+
+- name: Install vendor .deb packages
+  ansible.builtin.apt:
+    deb: "{{ item.url }}"
+    state: present
+  become: true
+  loop: "{{ apt_deb_packages | default([]) }}"
+  loop_control:
+    label: "{{ item.name }}"

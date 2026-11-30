@@ -1,32 +1,11 @@
 ---
-- name: Configure Linux hosts
-  hosts: linux
-  gather_facts: true
-  # Order matters: `nix` installs the Nix binary that `pkgs` needs for
-  # nix_profile_packages, and `pkgs` installs the packages that `base`
-  # (fail2ban, earlyoom) and `users` (zsh as the login shell) configure.
-  # Running pkgs first lets a single run converge instead of needing two.
-  roles:
-    - nix
-    - pkgs
-    # After pkgs (nodejs-npm, and Claude Code's upstream installer).
-    - claude_wrapper
-    - base
-    - users
-    # After users: the syncthing user unit relies on lingering being enabled.
-    - syncthing
-    - shell
-    - networking
-    - vpn
-    - audio
-    - virtualization
-    - desktop_linux
-    # After pkgs (freecad from dnf).
-    - freecad_mcp
-    - kde
-    - ssh_agent
-    - nvidia
-    - svp
-    - gaming
-    - secrets
-    - chezmoi
+# Linux hosts: the work layer, then the gaming layer on top of it for hosts
+# in the `gaming` group (inventory/hosts.yml). Each layer is also runnable on
+# its own:
+#   ansible-playbook playbooks/work.yml   --limit msi
+#   ansible-playbook playbooks/gaming.yml --limit msi   (work must have run once)
+- name: Work layer
+  ansible.builtin.import_playbook: work.yml
+
+- name: Gaming layer
+  ansible.builtin.import_playbook: gaming.yml

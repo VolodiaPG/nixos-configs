@@ -8,12 +8,13 @@
 #   fonts.fontconfig.defaultFonts -> monospace = Comic Code Ligatures,
 #                                     sansSerif = Inter, serif = IBM Plex Serif
 #
-# `font_packages` (dnf names, verified against docs/migration/package-map.md)
-# lives in group_vars/desktop.yml. It deliberately excludes:
+# `font_packages` (apt names, checked against ubuntu:26.04) lives in
+# group_vars/work.yml. It deliberately excludes:
 #   - joypixels: requires nixpkgs.config.joypixels.acceptLicense = true in
 #     the old module (license acceptance); dropped per PLAN.MD task 3.3
 #     unless the user asks for it back.
-#   - corefonts: no Fedora/RPM Fusion package exists (see package-map.md);
+#   - corefonts: ttf-mscorefonts-installer exists on Ubuntu (multiverse) but
+#     downloads from SourceForge at install time behind a EULA prompt;
 #     dropped for the same "unless asked" reason as joypixels.
 #
 # The fontconfig defaults themselves are shipped as a plain (non-templated)
@@ -34,20 +35,17 @@
 # macOS already has these five files in ~/Library/Fonts, installed by hand
 # and untouched by Nix, so they survive cutover without Ansible's help.
 
-- name: "Fonts | install dnf font packages"
+- name: "Fonts | install apt font packages"
   become: true
-  ansible.builtin.dnf:
+  ansible.builtin.apt:
     name: "{{ font_packages }}"
     state: present
   notify: refresh font cache
-  when:
-    - ansible_facts['os_family'] == "RedHat"
-    - font_packages | length > 0
+  when: font_packages | length > 0
 
 # --- Comic Code Ligatures (licensed, transcrypt-held) --------------------
 
 - name: "Fonts | Comic Code"
-  when: ansible_facts['os_family'] == "RedHat"
   block:
     - name: "Fonts | Comic Code | locate source files on the control node"
       ansible.builtin.find:

@@ -4,7 +4,9 @@
 #
 # Ported from modules/nixos/hifi.nix (PLAN.MD task 4.3). Nobara ships
 # PipeWire fully configured already; only the genuine deltas from that
-# module are represented below. See tasks/main.yml for the per-item
+# module are represented below. On Ubuntu, PipeWire comes from the
+# Ubuntu Desktop image; the same drop-in
+# directories apply. See tasks/main.yml for the per-item
 # "why this is a delta, not a Nobara default" reasoning.
 
 # --- realtime group/limits --------------------------------------------

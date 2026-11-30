@@ -1,3 +1,2 @@
 ---
-# No handlers needed — this role does not write any managed files or
-# manage any services. See tasks/main.yml.
+# No handlers needed.

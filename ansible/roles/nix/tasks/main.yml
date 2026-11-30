@@ -84,9 +84,9 @@
     # carries the installer's SSH-only hook, which is why it looked fine
     # over ssh. Managing it here also makes a fresh install idempotent: the
     # markers match what the installer writes, so this is a no-op there.
-    - name: Ensure zsh sources nix-daemon.sh (/etc/zshrc)
+    - name: Ensure zsh sources nix-daemon.sh ({{ nix_zshrc_path }})
       ansible.builtin.blockinfile:
-        path: /etc/zshrc
+        path: "{{ nix_zshrc_path }}"
         marker: "# {mark}"
         marker_begin: Nix
         marker_end: End Nix

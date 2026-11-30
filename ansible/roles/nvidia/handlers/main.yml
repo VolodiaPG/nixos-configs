@@ -1,21 +1,15 @@
 ---
 # modprobe.d blacklist entries only take effect for modules not already
-# loaded, AND (more importantly for nouveau/iTCO_wdt, which dracut may
-# pull into the initramfs) they need the initramfs regenerated so the
-# early-boot environment itself stops loading the blacklisted module
-# before modprobe.d on the root filesystem is even consulted. Only fires
-# when the blacklist file actually changed, so this is not a "run every
-# playbook execution" cost. --force overwrites the initramfs for the
-# currently-running kernel in place; --regenerate-all would cover every
-# installed kernel, but that's a bigger/slower operation than this
-# specific config change needs, and NixOS's own equivalent (nixos-rebuild)
-# also only ever regenerated the entry actually being switched to.
-- name: regenerate dracut initramfs
+# loaded, and nouveau may be pulled into the initramfs, so the initramfs is
+# rebuilt (Ubuntu: initramfs-tools) whenever the blacklist file changes.
+# `-u` rebuilds the newest kernel's image, which is the one the next boot
+# uses.
+- name: regenerate initramfs
   become: true
   ansible.builtin.command:
-    cmd: dracut --force
+    cmd: update-initramfs -u
   changed_when: true
-  listen: "regenerate dracut initramfs"
+  listen: "regenerate initramfs"
 
 - name: reload systemd units
   become: true
@@ -29,6 +23,9 @@
     name: nvidia-frequency.service
     state: restarted
   listen: "restart nvidia-frequency"
+  # Not on the run that installs the driver: nvidia-smi cannot reach the
+  # GPU until the reboot, and the unit would fail.
+  when: (_nvidia_smi.rc | default(1)) == 0
   # Re-running `nvidia-smi -lmc/-lgc` with the same values is itself
   # idempotent at the hardware level; restarting on every unit-file change
   # just re-asserts the clock lock, it does not "flap" anything.

@@ -1,2 +1,4 @@
 .vault_password*
 .ansible_facts
+# scripts/vm.sh state: cloud image, disks, throwaway SSH key
+.vm/

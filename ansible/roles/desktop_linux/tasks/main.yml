@@ -1,6 +1,6 @@
 ---
-# desktop_linux: fonts (incl. Comic Code), kanata, flatpak, xkb fr/oss
-# Scaffold only - populated in a later phase. See PLAN.MD.
+# desktop_linux: fonts (incl. Comic Code), kanata, xkb fr/oss, i2c, browser
+# device access, firewalld, nix-profile apps in the GNOME app grid.
 # BEGIN task-3.3-fonts (owned by task 3.3; see ansible/roles/desktop_linux/tasks/fonts.yml)
 - name: "Fonts | include font tasks"
   ansible.builtin.include_tasks: fonts.yml
@@ -27,3 +27,6 @@
 
     - name: "Firewall | include firewalld tasks"
       ansible.builtin.include_tasks: firewall.yml
+
+    - name: "XDG | include nix-profile XDG_DATA_DIRS tasks"
+      ansible.builtin.include_tasks: xdg_data_dirs.yml

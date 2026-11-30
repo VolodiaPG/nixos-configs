@@ -1,0 +1,168 @@
+---
+# WORK layer: package lists. Every Linux desktop gets this; the gaming layer
+# (group_vars/gaming.yml) is added on top of it for gaming hosts only.
+#
+# Migrated from the Nobara list (group_vars/nobara.yml). Ubuntu 26.04 names
+# were checked against the ubuntu:26.04 image (apt-cache policy,
+# 2026-11-30). Where a name differs from the Fedora one, the old name is in
+# the comment. Moved to the gaming layer: steam, gamemode, mangohud,
+# qbittorrent, Legcord, Faugus Launcher.
+#
+# The desktop itself (GNOME, GDM, NetworkManager, PipeWire, Firefox) comes
+# with the official Ubuntu Desktop image and is not listed here. Nobara's
+# KDE-specific apps were swapped for GNOME ones (marked "KDE:").
+#
+# Source order, native first (same policy as on Nobara):
+#   1. Ubuntu archive (main/universe/multiverse)            apt_packages
+#   2. vendor apt repos (group_vars/ubuntu.yml)             apt_packages
+#   3. vendor .deb releases                                 apt_deb_packages
+#   4. Flathub                                              flatpak_packages
+#   5. Determinate Nix profile, when no .deb exists         nix_profile_packages
+#   6. upstream install scripts that self-update            upstream_installers
+
+apt_packages:
+  # --- Ubuntu archive ---------------------------------------------------
+  - alsa-utils
+  - brightnessctl
+  - cargo
+  - ddcutil
+  - direnv
+  - distrobox
+  - docker-compose-v2 # Fedora: docker-compose (plugin, `docker compose`)
+  - docker.io # Fedora: moby-engine
+  - earlyoom
+  - easyeffects
+  - fail2ban
+  - python3-systemd # fail2ban's systemd backend, which Ubuntu's sshd jail uses
+  - filezilla
+  - firewalld # replaces ufw (removed by roles/ubuntu_base)
+  - flatpak # not preinstalled on Ubuntu
+  - fzf
+  - gcc
+  - gdu
+  - gimp
+  - git
+  - git-crypt
+  - gnupg # Fedora: gnupg2
+  - golang-go # Fedora: golang
+  - gparted
+  - grc
+  - htop
+  - i2c-tools
+  - inkscape
+  - jq
+  - just
+  - kanata # Fedora: terra. roles/desktop_linux runs /usr/bin/kanata
+  - gnome-shell-extension-gsconnect # KDE: kde-connect. Same protocol, works with the KDE Connect phone app
+  - kitty
+  - lazygit # Fedora: COPR atim/lazygit
+  - gir1.2-gtop-2.0 # Fedora: libgtop2
+  - libnotify-bin # Fedora: libnotify (notify-send)
+  - linux-tools-generic # Fedora: kernel-tools (cpupower), tracks the generic kernel
+  - lm-sensors # Fedora: lm_sensors
+  - locales # Fedora: glibc-langpack-fr. roles/base generates fr_FR.UTF-8
+  - lsof
+  - make
+  - moreutils
+  - mosh
+  - mpv
+  - neovim
+  - nmap
+  - nodejs # Fedora: nodejs22. 22.x on 26.04
+  - npm # Fedora: nodejs22-npm
+  - papirus-icon-theme
+  - parallel
+  - pavucontrol # KDE: pavucontrol-qt
+  - pinentry-tty
+  - podman
+  - podman-compose
+  - python3
+  - qpwgraph
+  - ripgrep
+  - shellcheck # Fedora: ShellCheck
+  - shfmt
+  - starship # Fedora: terra
+  - texlab # Fedora: COPR nyk/tools
+  - tmux
+  - vim # Fedora: vim-enhanced
+  - wget # Fedora: wget2-wget
+  - whois # Fedora: mkpasswd (mkpasswd ships in whois)
+  - wl-clipboard
+  - zathura
+  - zathura-cb # Fedora: zathura-plugins-all (cb/djvu/pdf/ps)
+  - zathura-djvu
+  - zathura-pdf-poppler
+  - zathura-ps
+  - zoxide
+  - zsh
+  - zsh-autosuggestions # same /usr/share path as Fedora, chezmoi finds it
+  - ansible
+  # --- vendor apt repos (group_vars/ubuntu.yml) -------------------------
+  - syncthing # apt.syncthing.net stable-v2
+  - tailscale # pkgs.tailscale.com
+
+# Vendor .deb files, installed by URL. The apt module compares the package
+# version inside the .deb with the installed one, so a run without a version
+# bump changes nothing. Bump the version to upgrade.
+apt_deb_packages:
+  # Fedora: terra. Upstream .deb from the GitHub release.
+  - name: t3code
+    url: https://github.com/pingdotgg/t3code/releases/download/v0.1.13/T3-Code-0.1.13-amd64.deb
+
+# Fonts (roles/desktop_linux/tasks/fonts.yml). Was group_vars/desktop.yml;
+# moved here because it is Linux-only and these are apt names.
+#   rsms-inter-fonts            -> fonts-inter
+#   ibm-plex-fonts-all          -> fonts-ibm-plex
+#   google-noto-sans/serif-cjk  -> fonts-noto-cjk (sans + serif)
+font_packages:
+  - fonts-inter
+  - fonts-ibm-plex
+  - fonts-noto-cjk
+
+# Flathub, user-level (roles/pkgs/tasks/flatpak.yml).
+flatpak_remotes:
+  - name: flathub
+    url: https://flathub.org/repo/flathub.flatpakrepo
+flatpak_packages:
+  - com.bitwarden.desktop
+  - com.brave.Browser
+  - dev.zed.Zed
+  - io.github.nokse22.high-tide
+  - org.signal.Signal
+  # Fedora: dnf freecad. Not in the Ubuntu 26.04 archive.
+  # roles/freecad_mcp installs its addon into the Flatpak's data dir.
+  - org.freecad.FreeCAD
+
+# Determinate Nix profile installs, only where Ubuntu has no package and the
+# project ships no .deb. Each name was checked with `nix eval nixpkgs#<name>`.
+nix_profile_packages:
+  - devenv # Nix-native; the reason Nix is kept (§0)
+  - nixd # Nix-native
+  - nixfmt-rfc-style # Nix-native
+  - lua-language-server
+  - stylua
+  - prettierd
+  - shellharden
+  - distrobox-tui
+  - kubectl
+  - android-mic
+  # Not in Ubuntu 26.04 (were Fedora/terra/COPR packages on Nobara):
+  - bash-language-server # Fedora: nodejs-bash-language-server
+  - bottom # Fedora: terra
+  - difftastic # Fedora: dnf
+  - k9s # Fedora: terra
+  - kubernetes-helm # Fedora: helm
+  - tinymist # Fedora: COPR ecomaikgolf/typst
+  - ty # python LSP. Fedora: terra
+  - typstyle # Fedora: terra
+
+# Official upstream install scripts (roles/pkgs, tasks/upstream.yml),
+# skipped once installed; the tools update themselves afterwards.
+upstream_installers:
+  - chezmoi # not in the Ubuntu archive. Fedora: dnf
+  - claude-code
+  - codegraph
+  - rtk
+
+# chezmoi_modify_manager is installed from its pinned GitHub release by
+# roles/pkgs (tasks/cmm.yml). See that role's defaults for the version.

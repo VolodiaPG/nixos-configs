@@ -1,9 +1,8 @@
 ---
 # kanata (task 4.4, PLAN.MD ~line 1063-1066, 1075-1082).
 #
-# kanata itself is installed via nix_profile_packages (inventory/group_vars/
-# nobara.yml -> roles/pkgs/tasks/nix.yml, `nix profile install
-# nixpkgs#kanata`) — not this role's job. This file: ships the config,
+# kanata itself is Ubuntu's apt package (inventory/group_vars/work.yml
+# apt_packages, installed by roles/pkgs) — not this role's job. This file: ships the config,
 # writes the user unit, and grants uinput access.
 #
 # The uinput recipe is ported from the old dotfiles repo's

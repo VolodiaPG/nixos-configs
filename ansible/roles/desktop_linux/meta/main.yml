@@ -1,3 +1,4 @@
 ---
-# desktop_linux: fonts (incl. Comic Code), kanata, flatpak, xkb fr/oss
+# desktop_linux: fonts (incl. Comic Code), kanata, xkb fr/oss, i2c,
+# browser device access, firewalld, nix-profile XDG data
 dependencies: []

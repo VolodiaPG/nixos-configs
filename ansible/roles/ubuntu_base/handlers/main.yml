@@ -1,0 +1,14 @@
+---
+# Shared by every role in the work play: notify "reboot required" from a
+# task whose change only takes effect after a reboot. playbooks/work.yml's
+# post_tasks report it. /run/reboot-required is Ubuntu's own flag (apt sets
+# it for kernel updates), so the login MOTD shows it too.
+- name: flag reboot required
+  ansible.builtin.copy:
+    dest: /run/reboot-required
+    content: "*** System restart required ***\n"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  listen: "reboot required"

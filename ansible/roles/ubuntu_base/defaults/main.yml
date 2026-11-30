@@ -1,0 +1,26 @@
+---
+# Defaults for the ubuntu_base role. Do not duplicate anything from
+# group_vars/all/main.yml here.
+
+# The release this repo's package names were checked against.
+ubuntu_base_min_version: "26.04"
+
+# Components every Ubuntu source must carry. multiverse is needed by the
+# gaming layer (steam-installer), restricted by the NVIDIA driver.
+ubuntu_base_apt_components: main restricted universe multiverse
+ubuntu_base_sources_path: /etc/apt/sources.list.d/ubuntu.sources
+
+# Not on the Ubuntu Desktop image, needed by Ansible or other roles:
+#   python3-debian  ansible.builtin.deb822_repository (roles/pkgs)
+#   acl             become_user to an unprivileged user (syncthing, kanata)
+#   curl            the upstream installers (roles/pkgs, roles/nix)
+ubuntu_base_packages:
+  - python3-debian
+  - acl
+  - curl
+
+# ufw ships (disabled) on the desktop image. firewalld replaces it: the
+# roles write firewalld rules (desktop_linux, syncthing, audio, gaming), and
+# two firewall managers on one nftables ruleset fight.
+ubuntu_base_purge_packages:
+  - ufw

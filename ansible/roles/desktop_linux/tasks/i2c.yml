@@ -1,6 +1,6 @@
 ---
 # i2c for ddcutil (task 4.4, PLAN.MD ~line 1066-1069). ddcutil itself is a
-# dnf package (docs/migration/nobara.yml `dnf_packages: i2c-tools`,
+# apt package (group_vars/work.yml `apt_packages: i2c-tools`,
 # installed by roles/pkgs) — this file only wires up kernel/udev/group
 # access to /dev/i2c-*.
 

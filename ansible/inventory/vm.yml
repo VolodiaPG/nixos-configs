@@ -1,0 +1,37 @@
+---
+# Throwaway test VM started by scripts/vm.sh (`just vm`). Never used by
+# default: ansible.cfg points at hosts.yml, and the script passes
+# `-i inventory/vm.yml`. group_vars/ apply as for msi, so the VM gets the
+# same work + gaming layers.
+#
+# Overrides, all VM-only:
+#   - SSH through QEMU's port forward, with a key the script generates in
+#     .vm/. The VM is rebuilt with fresh host keys, so host key checking is
+#     off for it (and only for it).
+#   - users_extra_ssh_keys: roles/users makes authorized_keys exclusive, so
+#     without this the run would lock the script's own key out.
+#   - tailscale_authkey empty: the VM must not join the tailnet.
+#   - freecad_mcp over HTTPS: the VM has no GitHub SSH key.
+all:
+  children:
+    linux:
+      children:
+        ubuntu:
+          hosts:
+            vm:
+              ansible_host: 127.0.0.1
+              ansible_port: "{{ lookup('env', 'VM_SSH_PORT') | default('2222', true) }}"
+              ansible_user: volodia
+              ansible_ssh_private_key_file: "{{ inventory_dir }}/../.vm/id_ed25519"
+              ansible_ssh_common_args: >-
+                -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null
+                -o IdentitiesOnly=yes -o LogLevel=ERROR
+              users_extra_ssh_keys:
+                - "{{ lookup('file', inventory_dir ~ '/../.vm/id_ed25519.pub') }}"
+              tailscale_authkey: ""
+              freecad_mcp_repo: https://github.com/neka-nat/freecad-mcp.git
+    work:
+      children:
+        gaming:
+          hosts:
+            vm: {}

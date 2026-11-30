@@ -24,7 +24,7 @@
     group: "{{ user_group }}"
     mode: "0755"
 
-# The empty ExecStart= clears the RPM unit's own before setting ours;
+# The empty ExecStart= clears the packaged unit's own before setting ours;
 # systemd rejects a second ExecStart on a non-oneshot service otherwise.
 - name: syncthing | override ExecStart with the ported command line
   become: true

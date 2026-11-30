@@ -5,7 +5,7 @@
 # --global writes /etc/systemd/user/<unit> -> /dev/null for every user, so
 # it needs no running user manager. An agent already running keeps going
 # until the next login.
-- name: ssh_agent | Linux | mask OpenSSH's user ssh-agent
+- name: ssh_agent | Linux | mask GNOME's and OpenSSH's user agents
   when: ansible_system == 'Linux'
   become: true
   ansible.builtin.systemd_service:
@@ -13,6 +13,30 @@
     scope: global
     masked: true
   loop: "{{ ssh_agent_linux_units }}"
+
+- name: ssh_agent | Linux | ensure /etc/environment.d exists
+  when: ansible_system == 'Linux'
+  become: true
+  ansible.builtin.file:
+    path: "{{ ssh_agent_linux_env_path | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+# Read by every user's systemd --user manager at login, which GNOME's
+# session inherits. Takes effect at the next login.
+- name: ssh_agent | Linux | point the session's SSH_AUTH_SOCK at Bitwarden
+  when: ansible_system == 'Linux'
+  become: true
+  ansible.builtin.copy:
+    dest: "{{ ssh_agent_linux_env_path }}"
+    content: |
+      # Managed by Ansible (roles/ssh_agent). Do not edit by hand.
+      SSH_AUTH_SOCK={{ ssh_agent_linux_socket }}
+    owner: root
+    group: root
+    mode: "0644"
 
 - name: ssh_agent | macOS only
   when: ansible_system == 'Darwin'

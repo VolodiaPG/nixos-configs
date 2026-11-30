@@ -11,7 +11,7 @@
 # enable/configure avahi (already enabled on msi per
 # docs/migration/msi-facts.md unit list -- "NetworkManager, avahi-daemon,
 # ..."), or install pavucontrol/qpwgraph/alsa-utils/easyeffects (already
-# in inventory/group_vars/nobara.yml dnf_packages, owned by roles/pkgs).
+# in inventory/group_vars/work.yml apt_packages, owned by roles/pkgs).
 #
 # NOT ported from hifi.nix at all: boot.kernelParams ("threadirqs",
 # "usbcore.autosuspend=-1"). Those are kernel command-line edits (grubby
@@ -29,26 +29,22 @@
     fail_msg: "roles/audio is Linux-only (PipeWire/rtkit/udev); this host is {{ ansible_facts['system'] }}."
   when: ansible_facts['system'] is defined
 
-- name: "Audio | apply Nobara/Fedora config"
+- name: "Audio | apply PipeWire config"
   become: true
   when: ansible_facts['system'] == 'Linux'
   block:
     # --- realtime group/limits ------------------------------------------
+    # PipeWire itself ships with the Ubuntu Desktop image.
     - name: "Realtime | ensure rtkit is installed"
-      ansible.builtin.dnf:
+      ansible.builtin.apt:
         name: rtkit
         state: present
-      when: ansible_facts['os_family'] == "RedHat"
-      # Could not verify on msi whether Fedora's pipewire RPM already
-      # pulls this in as a hard dependency -- installing it idempotently
-      # either way is a no-op if it's already present.
 
     - name: "Realtime | ensure rtkit service is enabled and running"
       ansible.builtin.systemd_service:
         name: rtkit-daemon.service
         enabled: true
         state: started
-      when: ansible_facts['os_family'] == "RedHat"
       failed_when: false
       # failed_when: false -- some rtkit packagings socket-activate this
       # instead of enabling it directly; do not fail the play over unit

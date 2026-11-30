@@ -7,33 +7,56 @@
 # Ported from the `users.users.${me.username}` stanza of
 # modules/nixos/base.nix (task 4.2).
 
-# Secondary groups. In base.nix these are a base list plus two entries
-# added conditionally (networkmanager/docker only when those
-# services/units are enabled on the host). There is currently exactly one
-# Linux target (msi) and it always has NetworkManager + docker
-# (moby-engine), so that conditional is collapsed to "always present"
-# here rather than re-implemented with a feature-flag var - see the task
-# report.
+# Secondary groups. The list is AUTHORITATIVE (tasks/main.yml sets
+# append: false, like NixOS's users.extraGroups): any group not listed here
+# is removed on every run.
+#
+# Ubuntu names, from the base.nix list:
+#   wheel          -> sudo (Ubuntu's admin group). Leaving `wheel` here
+#                     would strip sudo from the account on the first run.
+#   networkmanager -> netdev
+#   libvirtd       -> libvirt (libvirt itself stays disabled on msi)
+# Added for Ubuntu, because the desktop installer puts the first user in
+# them and this list would otherwise take them away:
+#   adm            -> read access to /var/log and the system journal
+#   lpadmin        -> printer administration (GNOME Settings > Printers)
+#   cdrom, dip, users
+# Also listed, because other roles add them with append: true and this
+# role would otherwise drop them again on every run:
+#   input, uinput  -> roles/desktop_linux (kanata)
+#   i2c            -> roles/desktop_linux (ddcutil)
 users_groups:
-  - wheel
+  - sudo
+  - adm
+  - lpadmin
+  - cdrom
+  - dip
+  - users
   - video
   - render
   - audio
   - realtime
   - disk
-  - libvirtd
+  - libvirt
   - usb
   - dialout
   - plugdev
-  - networkmanager
+  - netdev
   - docker
+  - input
+  - uinput
+  - i2c
+
+# Keys authorized on top of group_vars/all ssh_keys. Empty for real hosts;
+# inventory/vm.yml adds the test VM's throwaway key.
+users_extra_ssh_keys: []
 
 users_shell: /usr/bin/zsh
 # Package that provides users_shell. Installed by this role itself; see
 # tasks/main.yml.
 users_shell_package: zsh
 
-# msi does not need a managed password: Nobara sets it at install time
+# msi does not need a managed password: the Ubuntu installer sets it
 # (see PLAN.MD task 5.1, "hashed-password ... msi: not needed"). This is
 # left undefined by default so the corresponding task below is a no-op
 # until/unless a future host supplies it via vault.

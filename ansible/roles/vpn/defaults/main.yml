@@ -14,19 +14,9 @@
 #
 # What was ported and what wasn't:
 #
-# - tailscale package: already installed by roles/pkgs
-#   (inventory/group_vars/nobara.yml `dnf_packages`). PLAN.MD (line ~1116)
-#   says "Tailscale on Fedora comes from a dedicated repo, not the main
-#   repos — check docs/migration/package-map.md for how it was resolved
-#   before adding a repo definition." That check was done:
-#   docs/migration/package-map.md line 98 says the opposite — a container
-#   `dnf repoquery @fedora:43` for `tailscale` resolved from the plain
-#   `fedora` repo, with the note "Tailscale's own repo is not required".
-#   inventory/group_vars/nobara.yml already lists `tailscale` in the plain
-#   `dnf_packages` list (task 3.1), not in a separate repo file. This role
-#   therefore does NOT add Tailscale's RPM repo — doing so would
-#   contradict the already-verified package map and duplicate what
-#   roles/pkgs does. Flagged as a PLAN.MD discrepancy in the task report.
+# - tailscale package: installed by roles/pkgs from Tailscale's own apt
+#   repository (inventory/group_vars/ubuntu.yml apt_repositories): the
+#   Ubuntu archive does not carry it. This role does not install it.
 #
 # - services.tailscale.enable -> tailscaled systemd service, enabled here
 #   unconditionally (no secret involved in just starting the daemon).
@@ -50,7 +40,7 @@
 #   as a deliberate scope decision — flagged in the task report.
 #
 # - networking.nameservers (global DNS override to 1.1.1.1/1.0.0.1): NOT
-#   ported. Nobara's default is NetworkManager-managed DNS from DHCP;
+#   ported. The desktop default is NetworkManager-managed DNS from DHCP;
 #   forcing /etc/resolv.conf to 1.1.1.1/1.0.0.1 system-wide fights with
 #   NetworkManager on a desktop (unlike the presumably-headless/server
 #   host this module was written for) and isn't really part of "the VPN"

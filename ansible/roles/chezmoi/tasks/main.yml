@@ -21,7 +21,7 @@
 #   manager's documented "path" style: chezmoi executes the script and the
 #   kernel resolves the interpreter from the PATH of the process running
 #   `chezmoi apply`, not from any chezmoi-internal config. `roles/pkgs`
-#   (roles/pkgs/tasks/dnf.yml) installs the binary to
+#   (roles/pkgs/tasks/cmm.yml) installs the binary to
 #   `chezmoi_modify_manager_install_dir` (~/.local/bin) and exports that
 #   variable name for exactly this purpose (see that role's
 #   defaults/main.yml), but nothing consumed it — kde-cutover.md is

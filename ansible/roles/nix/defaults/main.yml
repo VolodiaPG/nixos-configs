@@ -21,6 +21,11 @@ nix_marker_bin: "/nix/var/nix/profiles/default/bin/nix"
 # local overrides. We manage nix.custom.conf, never nix.conf.
 nix_custom_conf_path: "/etc/nix/nix.custom.conf"
 
+# zsh's system-wide rc: /etc/zsh/zshrc on Debian/Ubuntu, /etc/zshrc on
+# macOS (and Fedora). The Determinate installer writes its nix-daemon.sh
+# hook into whichever exists; tasks/main.yml makes sure it is there.
+nix_zshrc_path: "{{ '/etc/zsh/zshrc' if ansible_facts['os_family'] == 'Debian' else '/etc/zshrc' }}"
+
 # config.nix has no trusted-users list of its own; this mirrors what
 # nix-darwin's determinate module currently sets for the real account on
 # this mac (root + the primary user), so the substituters above are

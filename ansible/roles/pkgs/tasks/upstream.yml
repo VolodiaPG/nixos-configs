@@ -1,10 +1,11 @@
 ---
 # Official upstream install scripts, for tools with no native package
-# (native-first policy, docs/migration/package-map.md §5). Driven by
-# `upstream_installers` in group_vars. Each script:
-#   * runs as the connecting user, without become, since all three install
+# (native-first policy). Driven by `upstream_installers` in group_vars. Each
+# script:
+#   * runs as the connecting user, without become, since all of them install
 #     under $HOME;
 #   * does not prompt;
+#   * gets its `args` (if any) after `-s --`;
 #   * is skipped once its `creates` path exists. After that the tool
 #     updates itself, as the upstream projects intend.
 #
@@ -17,7 +18,7 @@
 - name: pkgs | run upstream installer for {{ item }}
   ansible.builtin.shell: |
     set -o pipefail
-    curl -fsSL {{ pkgs_upstream_installers[item].url }} | {{ pkgs_upstream_installers[item].shell }}
+    curl -fsSL {{ pkgs_upstream_installers[item].url }} | {{ pkgs_upstream_installers[item].shell }} -s -- {{ pkgs_upstream_installers[item].args | default('') }}
   args:
     executable: /bin/bash
     creates: "{{ pkgs_upstream_installers[item].creates }}"

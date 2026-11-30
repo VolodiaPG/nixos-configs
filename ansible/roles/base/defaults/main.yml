@@ -6,7 +6,14 @@
 # literally in that module, not PLAN.MD's summary of it.
 
 base_timezone: "Europe/Paris"
-base_console_keymap: "fr"
+# The console keymap is not set here: on Ubuntu it comes from
+# /etc/default/keyboard, which roles/desktop_linux (tasks/xkb.yml) writes.
+
+# Ubuntu reads the system locale from /etc/default/locale (pam_env and
+# systemd-localed), not /etc/locale.conf, and only generated locales work.
+base_locale_conf_path: /etc/default/locale
+base_locale_gen:
+  - fr_FR.UTF-8
 
 # i18n.defaultLocale + i18n.extraLocaleSettings. The Nix module sets LC_ALL
 # *and* every individual LC_* to the same value, which makes the individual
@@ -32,7 +39,10 @@ base_sysctl_file: /etc/sysctl.d/99-base.conf
 # services.openssh
 base_sshd_dropin_path: /etc/ssh/sshd_config.d/10-base.conf
 base_sshd_permit_root_login: "prohibit-password"
-base_sshd_sftp_subsystem_path: "/usr/libexec/openssh/sftp-server"
+base_sshd_sftp_subsystem_path: "/usr/lib/openssh/sftp-server"
+# Ubuntu names the unit ssh.service (socket-activated by ssh.socket), not
+# sshd.service.
+base_sshd_service: ssh
 
 # services.fail2ban
 base_fail2ban_maxretry: 5
@@ -48,13 +58,15 @@ base_fail2ban_ignoreip:
 # Original NixOS --avoid list protected the compositor (Hyprland) and the
 # Wayland shell/bar (noctalia) from ever being killed, plus kanata (losing
 # the keyboard remapper mid-session is dangerous: keys can get stuck
-# swapped). On Nobara/KDE those roles are filled by kwin_wayland
-# (compositor) and plasmashell (shell/panels/desktop) - kanata is unchanged.
+# swapped). On Ubuntu's GNOME session the compositor and shell are one
+# process, gnome-shell, plus Xwayland for X11 apps - kanata is unchanged.
 base_earlyoom_free_mem_threshold: 5
 base_earlyoom_free_swap_threshold: 5
 base_earlyoom_prefer: '^(zotero|high-tide|legcord|signal|brave|nvim)$'
-base_earlyoom_avoid: '^(plasmashell|kwin_wayland|kanata)$'
-base_earlyoom_sysconfig_path: /etc/sysconfig/earlyoom
+base_earlyoom_avoid: '^(gnome-shell|Xwayland|kanata)$'
+# Debian/Ubuntu's earlyoom.service reads EARLYOOM_ARGS from
+# EnvironmentFile=-/etc/default/earlyoom.
+base_earlyoom_sysconfig_path: /etc/default/earlyoom
 
 # services.journald.extraConfig
 base_journald_system_max_use: "200M"

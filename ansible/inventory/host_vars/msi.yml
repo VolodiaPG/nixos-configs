@@ -1,3 +1,12 @@
 ---
-# msi: Nobara KDE, NVIDIA, gaming. /Games lives on a physically separate
-# disk — see PHASE 5. Populated as roles land.
+# msi: Ubuntu Desktop 26.04 (GNOME), NVIDIA RTX 4070, work + gaming layers.
+# /Games lives on a physically separate disk (roles/gaming mounts it).
+
+# NVIDIA driver branch. roles/nvidia installs nvidia-driver-<n>-open plus
+# Canonical's signed prebuilt modules (linux-modules-nvidia-<n>-open-generic,
+# no DKMS, works with Secure Boot); roles/gaming installs the matching
+# 32-bit libnvidia-gl-<n>. 595 is what Nobara ran. If the installer's
+# "third-party drivers" option put another branch on, apt replaces it. List
+# the branches with
+# `apt-cache search --names-only '^nvidia-driver-[0-9]+-open$'`.
+nvidia_driver_version: "595"

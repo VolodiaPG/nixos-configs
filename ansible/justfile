@@ -11,8 +11,28 @@ vault-encrypt:
 macos:
     ansible-playbook -K playbooks/macos.yml
 
+# Work + gaming layers (what msi gets).
 msi host="msi" *flags="":
     ansible-playbook playbooks/site.yml --limit msi -e ansible_host={{ host }} -K {{ flags }}
 
+# One layer only. Gaming assumes work ran at least once.
+msi-work host="msi" *flags="":
+    ansible-playbook playbooks/work.yml --limit msi -e ansible_host={{ host }} -K {{ flags }}
+
+msi-gaming host="msi" *flags="":
+    ansible-playbook playbooks/gaming.yml --limit msi -e ansible_host={{ host }} -K {{ flags }}
+
+# First run on a fresh Ubuntu Desktop install (after `sudo apt install
+# openssh-server` on it), usually by LAN IP.
+bootstrap host *flags="":
+    ansible-playbook playbooks/bootstrap.yml --limit msi -e ansible_host={{ host }} -K {{ flags }}
+
 copy-chezmoi-toml host:
     scp ~/.config/chezmoi/chezmoi.toml {{ host }}:~/.config/chezmoi/chezmoi.toml
+
+# Throwaway Ubuntu desktop VM to test the install (scripts/vm.sh help).
+#   just vm                 create/boot it and run the whole playbook
+#   just vm install -- --skip-tags svp
+#   just vm reset | ssh | down | destroy
+vm *args="":
+    scripts/vm.sh {{ args }}

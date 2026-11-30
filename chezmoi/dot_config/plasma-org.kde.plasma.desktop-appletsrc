@@ -9,6 +9,7 @@ RightButton;NoModifier=org.kde.contextmenu
 ItemGeometries-1920x1080=
 ItemGeometries-2580x1080=
 ItemGeometries-2867x1200=
+ItemGeometries-3127x1309=
 ItemGeometries-3440x1440=
 ItemGeometriesHorizontal=
 activityId=3d6fe6f7-d500-49d8-982d-9dc4d39bf77e
@@ -55,6 +56,10 @@ plugin=org.kde.plasma.pager
 [Containments][170][Applets][173]
 immutability=1
 plugin=org.kde.plasma.icontasks
+
+[Containments][170][Applets][173][Configuration][ConfigDialog]
+DialogHeight=630
+DialogWidth=810
 
 [Containments][170][Applets][173][Configuration][General]
 launchers=applications:systemsettings.desktop,applications:org.dnf.AppCenter.desktop,preferred://filemanager,preferred://browser,applications:pavucontrol-qt.desktop
@@ -141,7 +146,14 @@ plugin=org.kde.plasma.brightness
 immutability=1
 plugin=org.kde.plasma.battery
 
+[Containments][170][Applets][175][Applets][193][Configuration][General]
+showPercentage=true
+
 [Containments][170][Applets][175][Applets][194]
+immutability=1
+plugin=org.kde.plasma.bluetooth
+
+[Containments][170][Applets][175][Applets][195]
 immutability=1
 plugin=org.kde.plasma.mediacontroller
 

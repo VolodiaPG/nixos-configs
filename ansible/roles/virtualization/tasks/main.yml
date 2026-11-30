@@ -13,16 +13,16 @@
       ansible.builtin.package_facts:
         manager: auto
 
-    # --- docker (moby-engine) ------------------------------------------
+    # --- docker (docker.io) ---------------------------------------------
     # Guarded on the package already being installed: roles/pkgs runs
     # before this role in playbooks/linux.yml and owns installing
-    # moby-engine/docker-compose (inventory/group_vars/nobara.yml), so in
+    # docker.io/docker-compose-v2 (inventory/group_vars/work.yml), so in
     # a normal full run this is always true. The guard just keeps this
     # role safe to run standalone (e.g. `--tags virtualization`) before
     # pkgs has ever run, matching the defensive pattern roles/base uses
     # for fail2ban/earlyoom.
     - name: virtualization | docker
-      when: "'moby-engine' in ansible_facts.packages"
+      when: "virtualization_docker_package in ansible_facts.packages"
       become: true
       block:
         - name: virtualization | ensure docker group exists
@@ -41,8 +41,8 @@
             groups: "{{ virtualization_docker_group }}"
             append: true
 
-        # Fedora 44's moby-engine RPM does not ship /etc/docker (verified on
-        # msi), and the template module will not create parent directories.
+        # The template module will not create parent directories, and
+        # Fedora's package did not ship /etc/docker; kept for safety.
         - name: virtualization | ensure /etc/docker exists
           ansible.builtin.file:
             path: "{{ virtualization_docker_daemon_json_path | dirname }}"
@@ -94,17 +94,17 @@
             state: started
 
     - name: virtualization | docker package not yet installed, skipping docker config
-      when: "'moby-engine' not in ansible_facts.packages"
+      when: "virtualization_docker_package not in ansible_facts.packages"
       ansible.builtin.debug:
         msg: >-
-          moby-engine is not installed yet (roles/pkgs owns it); skipping
+          {{ virtualization_docker_package }} is not installed yet (roles/pkgs owns it); skipping
           docker group/daemon.json/service/prune-timer setup, will apply
           next run.
 
     # --- podman + distrobox ---------------------------------------------
     # virtualization.nix has no configuration for podman/distrobox beyond
     # installing the packages, which roles/pkgs already does (`podman`,
-    # `podman-compose`, `distrobox` in inventory/group_vars/nobara.yml).
+    # `podman-compose`, `distrobox` in inventory/group_vars/work.yml).
     # Rootless podman needs no group membership (unlike docker's daemon
     # socket). Nothing further to do here.
     - name: virtualization | podman/distrobox — no additional config ported

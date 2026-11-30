@@ -1,19 +1,21 @@
 ---
 # Firewall (task 4.4, PLAN.MD ~line 1072-1074). NixOS's networking.firewall
-# -> firewalld (Fedora's default; the `firewalld` dnf package itself is
-# installed by roles/pkgs per inventory/group_vars/nobara.yml).
+# -> firewalld. Ubuntu's default is ufw; roles/ubuntu_base purges it and
+# roles/pkgs installs firewalld (group_vars/work.yml), so the firewalld
+# rules every other role writes (syncthing, audio, gaming) keep working.
 #
 # Service-vs-port choice, per the task's own instruction to prefer
 # ("ssh", "kdeconnect", "mdns") where a built-in firewalld service exists
 # and covers the same range:
 #   - ssh (tcp 22)              -> built-in service "ssh". Universally
 #     shipped with firewalld; safest of the three to assume present.
-#   - KDE Connect (tcp+udp 1714-1764) -> built-in service "kdeconnect".
-#     Shipped by the kde-connect RPM (already a dnf_packages entry) as a
-#     firewalld service file; assumed to cover the full 1714-1764 range.
+#   - KDE Connect protocol (tcp+udp 1714-1764), spoken by GSConnect on
+#     GNOME -> built-in service "kdeconnect".
+#     Shipped by firewalld itself (upstream service file); covers
+#     1714-1764 tcp+udp.
 #     UNVERIFIED here (no firewalld on the control node to run
 #     `firewall-cmd --get-services` / inspect the service's XML) — confirm
-#     on Nobara with `firewall-cmd --info-service=kdeconnect` and fall back
+#     with `firewall-cmd --info-service=kdeconnect` and fall back
 #     to the raw port range below (commented) if the name or range is off.
 #   - mDNS (udp 5353) -> built-in service "mdns".
 #   - RDP (tcp 3389, udp 3389) -> raw ports. firewalld does not reliably ship
@@ -22,8 +24,8 @@
 #     builds but were not in the task's suggested list and could not be
 #     confirmed here) — using explicit ports avoids a hard failure from
 #     guessing a service name that doesn't exist on this firewalld version.
-#   - Torrents (tcp 6881-6999) -> raw port range; no built-in service for an
-#     arbitrary torrent client port range exists.
+#   - Torrents (tcp 6881-6999): moved to the gaming layer with qbittorrent
+#     (group_vars/gaming.yml gaming_firewall_ports, roles/gaming).
 
 - name: "Firewall | ensure firewalld is running and enabled"
   become: true
@@ -56,14 +58,6 @@
   become: true
   ansible.posix.firewalld:
     port: 3389/udp
-    permanent: true
-    immediate: true
-    state: enabled
-
-- name: "Firewall | allow torrent client port range (tcp/6881-6999)"
-  become: true
-  ansible.posix.firewalld:
-    port: 6881-6999/tcp
     permanent: true
     immediate: true
     state: enabled

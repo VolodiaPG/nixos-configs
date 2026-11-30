@@ -10,15 +10,21 @@
 # instead, which points at Apple's own ssh-agent. This role runs
 # `launchctl setenv` at every login so those apps use Bitwarden too.
 #
-# Linux: chezmoi's ~/.config/plasma-workspace/env/ssh-agent.sh points the
-# Plasma session at Bitwarden. This role masks OpenSSH's systemd user agent,
-# which Plasma otherwise starts at every login (plasma-workspace ships
-# plasma-core.target.d/ssh-agent.conf with Wants=ssh-agent.service). Left
-# running, it is a second, keyless agent that anything still holding
-# $XDG_RUNTIME_DIR/ssh-agent.socket would talk to.
+# Linux (GNOME): two keyless agents would otherwise start at every login
+# and claim SSH_AUTH_SOCK: GNOME's gcr-ssh-agent (gcr4, sets
+# SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/gcr/ssh) and OpenSSH's own user agent
+# (wanted by graphical-session-pre.target). This role masks both and sets
+# SSH_AUTH_SOCK for the whole session through /etc/environment.d, so apps
+# started from GNOME, not only shells, use Bitwarden. Shells get the same
+# value from chezmoi's ~/.zshenv.
 ssh_agent_linux_units:
+  - gcr-ssh-agent.socket
+  - gcr-ssh-agent.service
   - ssh-agent.service
   - ssh-agent.socket
+# The Bitwarden Flatpak's socket. `%h` is systemd's home specifier.
+ssh_agent_linux_socket: "%h/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock"
+ssh_agent_linux_env_path: /etc/environment.d/80-bitwarden-ssh-agent.conf
 
 # macOS only.
 ssh_agent_socket: "{{ home_dir }}/.bitwarden-ssh-agent.sock"

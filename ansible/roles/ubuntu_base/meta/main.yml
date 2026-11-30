@@ -1,0 +1,4 @@
+---
+# ubuntu_base: groundwork on the stock Ubuntu Desktop image (release check,
+# apt components, helper packages, ufw out). Runs first in playbooks/work.yml.
+dependencies: []

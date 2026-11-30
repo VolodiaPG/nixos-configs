@@ -1,6 +1,3 @@
-[DetailsMode]
-PreviewSize=16
-
 [ExtractDialog]
 2752x1152 screen: Height=576
 2752x1152 screen: Width=1708
@@ -9,6 +6,9 @@ DirHistory[$e]=/games/photos/
 [General]
 Version=202
 ViewPropsTimestamp=2026,5,18,21,48,55.279
+
+[IconsMode]
+PreviewSize=144
 
 [KFileDialog Settings]
 Places Icons Auto-resize=false

@@ -6,20 +6,18 @@
 # back to an empty list via `default([])`, so an empty/absent
 # flatpak_remotes / flatpak_packages simply makes this a no-op.
 #
-# Vars consumed (owned by inventory/group_vars/nobara.yml, not by this
+# Vars consumed (owned by inventory/group_vars/work.yml, not by this
 # role): flatpak_remotes (list of {name, url}), flatpak_packages (list of
-# Flathub app IDs). Neither is defined or overridden here.
+# Flathub app IDs). Neither is defined or overridden here. The gaming
+# layer's Flatpaks are installed by roles/gaming, not here.
 #
 # --user vs --system: this migration targets a single-user desktop (msi),
 # so every flatpak_remote/flatpak call below uses `method: user`. That
 # avoids `become: true` for app installs, keeps app data under the user's
 # own XDG dirs, and matches the GTK-config override below, which is itself
-# inherently user-scoped (`flatpak override --user`). Nobara/Fedora
-# preconfigures Flathub as a *system* remote (see package-map.md §4 and
-# roles/pkgs/defaults — flatpak is dnf-installed with Flathub baked in);
-# adding a --user remote of the same name alongside it is normal flatpak
-# practice and does not conflict, since `flatpak install --user` only
-# resolves against remotes registered for the user scope.
+# inherently user-scoped (`flatpak override --user`). Ubuntu's flatpak
+# package (apt_packages) ships no remote at all, so the user-scope Flathub
+# remote added here is the only one.
 #
 # Idempotency:
 #  - community.general.flatpak_remote already queries `flatpak remote-list

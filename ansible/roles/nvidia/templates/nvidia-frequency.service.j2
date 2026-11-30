@@ -10,8 +10,7 @@
 # NEEDS FIRST-BOOT VERIFICATION: the NixOS unit only declared
 # WantedBy=multi-user.target with no explicit ordering against the
 # driver itself, because on NixOS the nvidia kernel module is guaranteed
-# loaded before multi-user.target. On Nobara, akmod-nvidia/dracut own
-# that timing instead -- if this unit races the driver at boot (nvidia-smi
+# loaded before multi-user.target. On Ubuntu, udev loads the module -- if this unit races the driver at boot (nvidia-smi
 # fails with "NVIDIA-SMI has failed... No devices were found" in
 # `systemctl status nvidia-frequency`), add
 # `After=nvidia-persistenced.service` or similar and re-test; not added

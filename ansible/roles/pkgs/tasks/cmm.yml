@@ -1,19 +1,8 @@
 ---
-# Task 3.1 — Fedora main-repo packages (map §1 + §1b) plus chezmoi and
-# chezmoi_modify_manager (map §6 `upstream`), both hard prerequisites for
-# task 2.9/2.10.
-
-- name: Install dnf packages
-  ansible.builtin.dnf:
-    name: "{{ dnf_packages | default([]) }}"
-    state: present
-  become: true
-  when: (dnf_packages | default([])) | length > 0
-
-# --- chezmoi_modify_manager -------------------------------------------
-# Not in Fedora, no COPR (Copr API search returns zero projects), not in
-# nixpkgs, not in Homebrew. Installed from the upstream GitHub release
-# tarball per docs/migration/kde-cutover.md:
+# chezmoi_modify_manager, a hard prerequisite for chezmoi's KDE modify_*
+# scripts (PLAN.MD task 2.9/2.10). Not in Ubuntu, not in nixpkgs, not in
+# Homebrew. Installed from the upstream GitHub release tarball per
+# docs/migration/kde-cutover.md:
 #   - pinned v3.7.1
 #   - installed to ~/.local/bin/chezmoi_modify_manager, mode 0755
 #   - never use cmm's own -u/--upgrade (would drift the pinned version)

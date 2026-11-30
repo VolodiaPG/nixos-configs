@@ -1,0 +1,13 @@
+---
+# GAMING layer. Added on top of the work layer (playbooks/work.yml): it
+# assumes that layer already ran (Flathub remote, firewalld, NVIDIA driver,
+# users). inventory/hosts.yml makes `gaming` a child of `work`, so a gaming
+# host always gets both when playbooks/linux.yml or site.yml runs.
+- name: Gaming layer (Steam, Proton support, game disk, video interpolation)
+  hosts: gaming
+  gather_facts: true
+  roles:
+    - { role: gaming, tags: gaming }
+    # SmoothVideo Project + RIFE frame interpolation for mpv. Not needed for
+    # work, and it is 1.4 GB of TensorRT libraries.
+    - { role: svp, tags: svp }

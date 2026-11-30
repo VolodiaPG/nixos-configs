@@ -1,3 +1,5 @@
 ---
-# gaming: ported from modules/nixos/gaming.nix (steam, gamemode, faugus-launcher)
+# gaming: the gaming layer — Steam, gamemode, MangoHud, gamescope, i386
+# libs (incl. 32-bit NVIDIA), Faugus Launcher, Legcord, qBittorrent, ntsync,
+# /Games mount, torrent ports. Runs after the work layer.
 dependencies: []

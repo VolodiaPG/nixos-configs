@@ -26,7 +26,7 @@
 # value below matches what's actually running.
 #
 # docker-compose is already installed by roles/pkgs
-# (inventory/group_vars/nobara.yml `dnf_packages`), as is moby-engine
+# (inventory/group_vars/work.yml `apt_packages`), as is docker.io
 # (Fedora's docker package — see docs/migration/package-map.md, "name
 # differs"), podman/podman-compose and distrobox. roles/pkgs runs before
 # this role in playbooks/linux.yml. The genuine gaps ported here are:
@@ -47,6 +47,8 @@
 # user's explicit confirmation, docker and podman are meant to coexist on
 # msi; this role does not disable or remove either.
 
+# Ubuntu's Docker package (group_vars/work.yml). Fedora's was moby-engine.
+virtualization_docker_package: "docker.io"
 virtualization_docker_group: "docker"
 virtualization_docker_daemon_json_path: "/etc/docker/daemon.json"
 virtualization_docker_cgroupdriver: "systemd"

@@ -18,3 +18,13 @@
   ansible.builtin.command:
     cmd: udevadm trigger
   changed_when: true
+
+# Rebuilds the console keymap from /etc/default/keyboard and loads it into
+# the kernel. Harmless without a console attached; the next boot applies it
+# regardless.
+- name: apply console keyboard
+  become: true
+  ansible.builtin.command:
+    cmd: setupcon --force --save
+  changed_when: true
+  failed_when: false

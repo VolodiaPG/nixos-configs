@@ -1,0 +1,40 @@
+---
+# ubuntu_base: the few things the stock Ubuntu Desktop image needs before
+# the other roles run. Everything else (GNOME, GDM, NetworkManager,
+# PipeWire, snapd and its apps) is left as the image ships it.
+
+- name: ubuntu_base | refuse anything but Ubuntu {{ ubuntu_base_min_version }}+
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['distribution'] == 'Ubuntu'
+      - ansible_facts['distribution_version'] is version(ubuntu_base_min_version, '>=')
+    fail_msg: >-
+      This playbook targets Ubuntu {{ ubuntu_base_min_version }} or later
+      (package names were checked against it). This host runs
+      {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}.
+
+- name: ubuntu_base | Ubuntu system setup
+  become: true
+  block:
+    - name: ubuntu_base | enable all four archive components
+      ansible.builtin.replace:
+        path: "{{ ubuntu_base_sources_path }}"
+        regexp: '^Components:.*$'
+        replace: "Components: {{ ubuntu_base_apt_components }}"
+      register: _ubuntu_base_components
+
+    - name: ubuntu_base | refresh the apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: "{{ 0 if _ubuntu_base_components.changed else 3600 }}"
+
+    - name: ubuntu_base | install what Ansible needs on the target
+      ansible.builtin.apt:
+        name: "{{ ubuntu_base_packages }}"
+        state: present
+
+    - name: ubuntu_base | purge ufw (firewalld replaces it)
+      ansible.builtin.apt:
+        name: "{{ ubuntu_base_purge_packages }}"
+        state: absent
+        purge: true

@@ -13,7 +13,7 @@
 
 - name: Reload sshd
   ansible.builtin.systemd:
-    name: sshd
+    name: "{{ base_sshd_service }}"
     state: reloaded
   become: true
 

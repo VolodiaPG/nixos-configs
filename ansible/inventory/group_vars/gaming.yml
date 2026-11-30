@@ -1,0 +1,38 @@
+---
+# GAMING layer: added on top of the work layer (group_vars/work.yml) for
+# hosts in the `gaming` group. Consumed by roles/gaming. Names checked
+# against the ubuntu:26.04 image with the i386 architecture enabled
+# (2026-11-30).
+#
+# Variable names are gaming_*, never the work layer's apt_packages /
+# flatpak_packages: a gaming host is also a work host, and a same-named
+# list here would replace the work list instead of adding to it.
+
+gaming_apt_packages:
+  - steam-installer # multiverse. Pulls steam-libs-i386 and the 32-bit Mesa stack
+  - steam-devices # udev rules for controllers, Steam Deck, Index
+  - gamemode
+  - mangohud
+  - gamescope
+  - vulkan-tools
+  - qbittorrent
+
+# 32-bit libraries Proton and older games need. roles/gaming enables the
+# i386 architecture before installing these.
+gaming_apt_i386_packages:
+  - libgamemode0:i386
+  - mesa-vulkan-drivers:i386
+
+# 32-bit NVIDIA userspace, installed only when an NVIDIA GPU is present. Must
+# match the driver branch roles/nvidia installs (nvidia_driver_version,
+# host_vars/msi.yml).
+gaming_nvidia_i386_packages:
+  - "libnvidia-gl-{{ nvidia_driver_version }}:i386"
+
+gaming_flatpak_packages:
+  - io.github.Faugus.faugus-launcher
+  - app.legcord.Legcord
+
+# Torrent client port range. Was in roles/desktop_linux's firewall.
+gaming_firewall_ports:
+  - 6881-6999/tcp

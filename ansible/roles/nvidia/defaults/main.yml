@@ -3,13 +3,26 @@
 # group_vars/all/main.yml here.
 #
 # Ported from configurations/nixos/msi/configuration.nix (PLAN.MD task
-# 4.5). Nobara's NVIDIA edition ships the proprietary driver already, so
-# this role installs no driver -- only the msi-specific remainder:
+# 4.5). Nobara's NVIDIA edition shipped the driver; Ubuntu installs one
+# only if "third-party drivers" was ticked, and not a pinned branch, so this
+# role installs it, then applies the msi-specific remainder:
 # nouveau/iTCO_wdt blacklisting and the nvidia-frequency clock-ramp
 # workaround. modules/nixos/nvidia.nix's CUDA/docker-CDI/nvidia-container-
 # toolkit content is intentionally NOT ported -- see the role's tasks/
 # main.yml header and the report for the grep that confirmed nothing on
 # msi still needs CUDA.
+
+# --- driver ---------------------------------------------------------------
+# Branch, normally set per host (host_vars/msi.yml). The open kernel modules
+# are NVIDIA's recommendation for Turing and newer (RTX 4070).
+# linux-modules-nvidia-<n>-open-generic is Canonical's prebuilt, signed
+# module package for the generic kernel: no DKMS build on kernel updates,
+# and it loads with Secure Boot on. roles/gaming installs the matching
+# 32-bit userspace (libnvidia-gl-<n>:i386).
+nvidia_driver_version: "595"
+nvidia_driver_packages:
+  - "nvidia-driver-{{ nvidia_driver_version }}-open"
+  - "linux-modules-nvidia-{{ nvidia_driver_version }}-open-generic"
 
 # --- modprobe blacklist -----------------------------------------------
 # configuration.nix: boot.blacklistedKernelModules = [ "nouveau" "iTCO_wdt" ]
