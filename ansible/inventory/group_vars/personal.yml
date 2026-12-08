@@ -15,6 +15,7 @@ profile_apt_repositories:
     signed_by: https://nvidia.github.io/libnvidia-container/gpgkey
 
 profile_apt_packages:
+  - gh
   - tailscale
   - syncthing
   # msi hardware
@@ -39,3 +40,10 @@ profile_flatpak_packages:
   - app.legcord.Legcord
   - org.signal.Signal
   - org.freecad.FreeCAD # not in Ubuntu 26.04
+
+# Claude Code is on personal hosts only. roles/claude_wrapper (personal
+# play) adds caveman and /usr/bin/claude-custom. uv provides uvx for the
+# FreeCAD MCP server (chezmoi's run_onchange_after_install-claude-agent-tools.sh).
+profile_upstream_installers:
+  - claude-code
+  - uv

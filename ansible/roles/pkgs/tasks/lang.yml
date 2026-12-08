@@ -3,7 +3,7 @@
   community.general.npm:
     name: "{{ item }}"
     global: true
-  loop: "{{ npm_packages }}"
+  loop: "{{ npm_packages + profile_npm_packages }}"
   become: true
 
 # Builds from source into ~/.cargo/bin as the user. The first run is slow.

@@ -7,6 +7,8 @@
 profile_apt_repositories: []
 profile_apt_packages: []
 profile_flatpak_packages: []
+profile_npm_packages: []
+profile_upstream_installers: []
 pkgs_apt_repositories: "{{ apt_repositories + profile_apt_repositories }}"
 pkgs_apt_packages: "{{ apt_packages + profile_apt_packages }}"
 pkgs_flatpak_packages: "{{ flatpak_packages + profile_flatpak_packages }}"
@@ -23,6 +25,15 @@ pkgs_upstream_installers:
     url: https://get.chezmoi.io/lb
     shell: sh
     creates: "{{ home_dir }}/.local/bin/chezmoi"
+  # BIN_DIR must exist. The chezmoi installer, earlier in the list,
+  # creates ~/.local/bin.
+  starship:
+    url: https://starship.rs/install.sh
+    shell: sh
+    creates: "{{ home_dir }}/.local/bin/starship"
+    env:
+      BIN_DIR: "{{ home_dir }}/.local/bin"
+      FORCE: "1"
   claude-code:
     url: https://claude.ai/install.sh
     shell: bash
@@ -31,6 +42,13 @@ pkgs_upstream_installers:
     url: https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh
     shell: sh
     creates: "{{ home_dir }}/.codegraph/current"
+  # Installs uv and uvx into ~/.local/bin.
+  uv:
+    url: https://astral.sh/uv/install.sh
+    shell: sh
+    creates: "{{ home_dir }}/.local/bin/uv"
+    env:
+      UV_NO_MODIFY_PATH: "1"
   rtk:
     url: https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh
     shell: sh

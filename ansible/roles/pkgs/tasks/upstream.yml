@@ -23,4 +23,4 @@
     chdir: "{{ home_dir }}"
     creates: "{{ pkgs_upstream_installers[item].creates }}"
   environment: "{{ pkgs_upstream_installers[item].env | default({}) }}"
-  loop: "{{ upstream_installers | default([]) }}"
+  loop: "{{ upstream_installers + profile_upstream_installers }}"

@@ -7,8 +7,6 @@
     - role: nix
       when: nix_enabled
     - pkgs
-    # After pkgs (npm).
-    - claude_wrapper
     - ubuntu
 
 - name: Configure personal Linux hosts
@@ -16,6 +14,8 @@
   gather_facts: false
   roles:
     - personal
+    # Claude Code is on personal hosts only. Needs npm from roles/pkgs.
+    - claude_wrapper
     # The syncthing user unit relies on lingering (roles/ubuntu).
     - syncthing
     - audio

@@ -16,17 +16,21 @@ Each Linux host is in exactly one profile group in `inventory/hosts.yml`: `perso
 
 Both profiles get the shared part:
 
-- The packages in `inventory/group_vars/linux.yml`: CLI and development tools, Docker, Rex, kanata, lazygit, starship, Brave, Zed and Bitwarden.
+- The packages in `inventory/group_vars/linux.yml`: CLI and development tools, Docker, Rex, kanata, lazygit, starship, rtk, codegraph, T3 Code, Brave, Zed and Bitwarden.
 - The system configuration in `roles/ubuntu`: login shell, groups, SSH keys, key-only SSH, Docker, udev rules, kanata and the Rex server.
 
 The personal profile also gets:
 
-- The packages in `inventory/group_vars/personal.yml`: Tailscale, Syncthing, Steam, the NVIDIA container toolkit, audio tools, GIMP, Inkscape, qBittorrent, FileZilla, Signal, Legcord and FreeCAD.
-- The roles `personal` (Tailscale login, `/Games` mount), `syncthing`, `audio`, `nvidia`, `svp`, `freecad_mcp` and `secrets`.
+- The packages in `inventory/group_vars/personal.yml`: Claude Code, gh, uv, Tailscale, Syncthing, Steam, the NVIDIA container toolkit, audio tools, GIMP, Inkscape, qBittorrent, FileZilla, Signal, Legcord and FreeCAD.
+- The roles `personal` (Tailscale login, `/Games` mount), `claude_wrapper` (caveman and `claude-custom`), `syncthing`, `audio`, `nvidia`, `svp`, `freecad_mcp` and `secrets`.
+
+The work profile also gets:
+
+- OpenCode (`opencode-ai` from npm), for the in-house models. T3 Code can drive it. Work hosts do not get Claude Code.
 
 On a personal host older than Ubuntu 26.04, the `personal` role stops the run. On 24.04, WirePlumber 0.4 ignores the audio configuration without an error.
 
-To add a package to one profile only, add it to `profile_apt_packages`, `profile_flatpak_packages` or `profile_apt_repositories` in `personal.yml` or `work.yml`.
+To add a package to one profile only, add it to a `profile_*` list in `personal.yml` or `work.yml`: `profile_apt_packages`, `profile_apt_repositories`, `profile_flatpak_packages`, `profile_npm_packages` or `profile_upstream_installers`.
 
 ## Prepare the macbook
 
@@ -80,6 +84,7 @@ Steps 1 to 4 are on the new host. Steps 5 to 9 are on the macbook, unless the st
 
 11. On a personal host, copy the Comic Code font files into `~/.local/share/fonts`. Comic Code is a paid font, so it is not in this repository.
 12. Log out and log in again. The Flatpak apps then show in the GNOME app grid.
+13. Sign in to the coding agent. On a personal host, run `claude` once. On a work host, set up OpenCode for the in-house models (`opencode auth login`, or its configuration file). Then select the agent in T3 Code.
 
 After the first run, msi is on the tailnet, so later runs use `just msi` with no IP address.
 
@@ -99,7 +104,9 @@ cargo-1.91 install --locked stylua shellharden
 
 If Nix is on (`nix_enabled`), also run `nix profile upgrade --all`.
 
-Claude Code updates itself. starship, rtk and codegraph do not. To update them, run their install script again. The URLs are in `pkgs_upstream_installers` in `roles/pkgs/defaults/main.yml`. For starship, run:
+`sudo npm update -g` also updates OpenCode on work hosts. On personal hosts, Claude Code updates itself, and `uv self update` updates uv.
+
+starship, rtk and codegraph do not update themselves. To update them, run their install script again. The URLs are in `pkgs_upstream_installers` in `roles/pkgs/defaults/main.yml`. For starship, run:
 
 ```sh
 curl -fsSL https://starship.rs/install.sh | BIN_DIR=~/.local/bin FORCE=1 sh

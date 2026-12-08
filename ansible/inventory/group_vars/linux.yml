@@ -153,6 +153,5 @@ nix_profile_packages:
 upstream_installers:
   - chezmoi
   - starship # not in Ubuntu 24.04
-  - claude-code
   - codegraph
   - rtk
