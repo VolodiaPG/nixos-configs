@@ -14,5 +14,9 @@ macos:
 msi host="msi" *flags="":
     ansible-playbook playbooks/site.yml --limit msi -e ansible_host={{ host }} -K {{ flags }}
 
+# Any Linux host from inventory/hosts.yml, for example a work host.
+linux name *flags="":
+    ansible-playbook playbooks/site.yml --limit {{ name }} -K {{ flags }}
+
 copy-chezmoi-toml host:
     scp ~/.config/chezmoi/chezmoi.toml {{ host }}:~/.config/chezmoi/chezmoi.toml

@@ -25,4 +25,8 @@
 # ── macOS-only trees: never applied on Linux ─────────────────────────────
 .config/karabiner
 Library
+
+# Ansible owns this on Linux (roles/ubuntu). On work hosts it keeps the keys
+# that someone else manages, which chezmoi would overwrite.
+.ssh/authorized_keys
 {{- end }}
