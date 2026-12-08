@@ -1,0 +1,35 @@
+---
+# System configuration for personal hosts only. roles/pkgs installs the
+# personal packages (inventory/group_vars/personal.yml).
+
+# Personal hosts support Ubuntu 26.04 or later only. On 24.04, for example,
+# WirePlumber 0.4 ignores the roles/audio configuration without an error.
+- name: personal | require Ubuntu 26.04 or later
+  ansible.builtin.assert:
+    that: ansible_facts['distribution_version'] is version('26.04', '>=')
+    fail_msg: Personal hosts need Ubuntu 26.04 or later. This host runs {{ ansible_facts['distribution_version'] }}.
+
+- name: personal | read the tailscale state
+  ansible.builtin.command: tailscale status --json
+  register: personal_tailscale
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: personal | log in to the tailnet (first run only)
+  ansible.builtin.command: tailscale up --authkey={{ personal_tailscale_authkey }}
+  when:
+    - personal_tailscale_authkey | length > 0
+    - (personal_tailscale.stdout | default('{}', true) | from_json).BackendState | default('') != 'Running'
+  changed_when: true
+  no_log: true
+  become: true
+
+- name: personal | mount the Steam library disk at /Games
+  ansible.posix.mount:
+    path: /Games
+    src: LABEL=Games
+    fstype: ext4
+    opts: defaults,nofail
+    state: mounted
+  become: true

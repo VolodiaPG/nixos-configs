@@ -1,20 +1,4 @@
 ---
-# Ports, as firewalld's built-in services: "syncthing" is 22000/tcp+udp and
-# 21027/udp (sync + local discovery), "syncthing-gui" is 8384/tcp. The GUI
-# listens on 0.0.0.0 on purpose (see defaults). NixOS opened all of these
-# (msi-facts.md); roles/desktop_linux's firewall does not, so they are
-# opened here, next to the service that needs them.
-- name: syncthing | allow Syncthing through firewalld
-  become: true
-  ansible.posix.firewalld:
-    service: "{{ item }}"
-    permanent: true
-    immediate: true
-    state: enabled
-  loop:
-    - syncthing
-    - syncthing-gui
-
 - name: syncthing | ensure drop-in directory exists
   become: true
   ansible.builtin.file:
@@ -24,7 +8,7 @@
     group: "{{ user_group }}"
     mode: "0755"
 
-# The empty ExecStart= clears the RPM unit's own before setting ours;
+# The empty ExecStart= clears the package unit's own before setting ours;
 # systemd rejects a second ExecStart on a non-oneshot service otherwise.
 - name: syncthing | override ExecStart with the ported command line
   become: true

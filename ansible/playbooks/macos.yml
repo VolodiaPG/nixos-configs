@@ -23,10 +23,8 @@
     - pkgs
     # After homebrew (freecad cask).
     - freecad_mcp
-    - shell
     - darwin_defaults
     - secrets
-    - chezmoi
   post_tasks:
     - name: Re-enable TouchID sudo
       ansible.builtin.include_role:

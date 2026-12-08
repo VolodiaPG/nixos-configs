@@ -66,32 +66,6 @@
     url = "https://raw.githubusercontent.com/Samillion/ModernZ/v0.3.3/modernz.lua"
     refreshPeriod = "720h"
 
-# catppuccin/kde — the ONE colour scheme the old dotfiles repo referenced but
-# never shipped (PLAN.MD §0.1 gap 1, resolved in task 2.7).
-#
-# Both light look-and-feels we adopted (`Catppuccin-Latte-Mauve` and
-# `Custom light`) set `[kdeglobals][General] ColorScheme=CatppuccinLatteMauve`,
-# but only `CatppuccinMochaMauve.colors` was vendored. Without this entry
-# light mode falls back to Breeze and the light L&F is broken on first apply.
-#
-# The dark counterpart is NOT fetched here: the vendored
-# `dot_local/share/color-schemes/CatppuccinMochaMauve.colors` is a
-# hand-tweaked / older-generation variant of upstream's (it differs from
-# upstream at this pin in ChangeSelectionColor, DecorationHover and the
-# whole [Colors:Selection] block), and it is the state the user actually
-# ran. Keeping it in-tree preserves observed dark-mode appearance byte for
-# byte; only the missing light scheme comes from upstream. That asymmetry is
-# deliberate — see docs/migration/kde-cutover.md.
-#
-# Pin = catppuccin/kde main @ 6606b517 (resolved 2026-09-23). Ignored on
-# macOS by .chezmoiignore (`.local/share/color-schemes`).
-
-[".local/share/color-schemes/CatppuccinLatteMauve.colors"]
-
-    type = "file"
-    url = "https://raw.githubusercontent.com/catppuccin/kde/6606b5179cfc1e9ba5c3b6b70e15c468e2dddca2/generated/color-schemes/CatppuccinLatteMauve.colors"
-    refreshPeriod = "720h"
-
 # tmux-plugins/resurrect + tmux-plugins/continuum — replace the two
 # `run-shell /nix/store/...-tmuxplugin-{resurrect,continuum}-.../...` lines HM
 # baked into ~/.config/tmux/tmux.conf. Task 2.4 rewrote them to

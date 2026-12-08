@@ -1,0 +1,41 @@
+---
+# Personal Linux hosts. roles/pkgs adds these lists to the shared ones in
+# linux.yml. Personal hosts run Ubuntu 26.04 or later (roles/personal
+# checks it). Checked against the 26.04 archive on 2026-12-08.
+
+profile_apt_repositories:
+  - name: tailscale
+    uris: https://pkgs.tailscale.com/stable/ubuntu
+    suites: "{{ ansible_facts['distribution_release'] }}"
+    components: main
+    signed_by: "https://pkgs.tailscale.com/stable/ubuntu/{{ ansible_facts['distribution_release'] }}.gpg"
+  - name: nvidia-container-toolkit
+    uris: https://nvidia.github.io/libnvidia-container/stable/deb/amd64
+    suites: /
+    signed_by: https://nvidia.github.io/libnvidia-container/gpgkey
+
+profile_apt_packages:
+  - tailscale
+  - syncthing
+  # msi hardware
+  - nvidia-container-toolkit
+  - alsa-utils
+  - brightnessctl
+  - ddcutil # ships its own i2c-dev and udev rules
+  - pavucontrol
+  - qpwgraph
+  # Gaming. steam-installer needs the i386 architecture, which roles/pkgs
+  # enables when this list has it.
+  - steam-installer
+  - gamemode
+  - mangohud
+  # Desktop apps
+  - filezilla
+  - gimp
+  - inkscape
+  - qbittorrent
+
+profile_flatpak_packages:
+  - app.legcord.Legcord
+  - org.signal.Signal
+  - org.freecad.FreeCAD # not in Ubuntu 26.04

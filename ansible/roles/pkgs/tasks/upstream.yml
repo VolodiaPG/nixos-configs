@@ -20,6 +20,7 @@
     curl -fsSL {{ pkgs_upstream_installers[item].url }} | {{ pkgs_upstream_installers[item].shell }}
   args:
     executable: /bin/bash
+    chdir: "{{ home_dir }}"
     creates: "{{ pkgs_upstream_installers[item].creates }}"
   environment: "{{ pkgs_upstream_installers[item].env | default({}) }}"
   loop: "{{ upstream_installers | default([]) }}"

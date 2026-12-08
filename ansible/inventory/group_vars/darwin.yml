@@ -61,7 +61,6 @@ brew_formulae:
   - zoxide
   - starship
   - lazygit
-  - difftastic
   - chezmoi
   - gdu
   - grc
@@ -90,9 +89,6 @@ brew_formulae:
   - prettierd
   - bash-language-server
   - lua-language-server
-  - texlab
-  - tinymist
-  - typstyle
   - jq
   - htop
   - nmap

@@ -1,0 +1,158 @@
+---
+# Shared by every Ubuntu host, work and personal. Personal hosts add the
+# lists in personal.yml. roles/pkgs installs everything.
+#
+# Supported releases: Ubuntu 24.04 LTS (noble) and 26.04 LTS (resolute).
+# Personal hosts need 26.04 (see personal.yml).
+# Every apt name below exists in both. Packages that only one of them has
+# come from another source here, so the lists stay the same for both.
+#
+# Source order: Ubuntu's own archive first, then a vendor apt repository,
+# then npm or cargo, then an upstream install script. Flatpak is only for
+# GUI apps. Nix is only for the tools that exist only in Nix.
+# Checked against both archives on 2026-12-08.
+
+# Vendor apt repositories. These packages are not in Ubuntu's archive.
+apt_repositories:
+  # The URL names one Kubernetes minor version. Raise it to upgrade kubectl.
+  - name: kubernetes
+    uris: https://pkgs.k8s.io/core:/stable:/v1.35/deb/
+    suites: /
+    signed_by: https://pkgs.k8s.io/core:/stable:/v1.35/deb/Release.key
+  - name: helm
+    uris: https://packages.buildkite.com/helm-linux/helm-debian/any/
+    suites: any
+    components: main
+    signed_by: https://packages.buildkite.com/helm-linux/helm-debian/gpgkey
+  # Rex, the terminal server. See apt_preferences below.
+  - name: rex
+    uris: https://pkgs.superlogical.com/rex/apt
+    suites: stable
+    components: main
+    signed_by: https://pkgs.superlogical.com/rex/keys/rex-archive-keyring.gpg
+
+# apt pins, written to /etc/apt/preferences.d/<name> before apt installs.
+apt_preferences:
+  # Ubuntu has an unrelated package also named rex, the Perl tool (R)?ex,
+  # with a higher version number. These two records are the ones the Rex
+  # install script writes. The first one makes apt take rex from the Rex
+  # repository. The second one makes apt never install any other rex, also
+  # during unattended-upgrades.
+  - name: rex
+    content: |
+      Package: rex
+      Pin: origin pkgs.superlogical.com
+      Pin-Priority: 1001
+
+      Package: rex
+      Pin: release *
+      Pin-Priority: -1
+
+apt_packages:
+  # Shell and CLI tools
+  - btm # bottom
+  - direnv
+  - fzf
+  - gdu
+  - git
+  - git-crypt
+  - gnupg
+  - pinentry-tty
+  - grc
+  - htop
+  - jq
+  - just
+  - keychain # ssh-agent for zsh, see chezmoi's 40-tools.zsh
+  - lm-sensors
+  - lsof
+  - moreutils
+  - mosh
+  - neovim
+  - nmap
+  - parallel
+  - ripgrep
+  - tmux
+  - vim
+  - wget
+  - whois # provides mkpasswd
+  - wl-clipboard
+  - zoxide
+  - zsh
+  - zsh-autosuggestions
+  - libnotify-bin
+  - linux-tools-generic # cpupower
+  # Development
+  - build-essential
+  - cargo
+  - cargo-1.91 # builds cargo_packages; plain cargo is 1.75 on 24.04
+  - golang-go
+  - nodejs
+  - npm # also installs npm_packages below
+  - python3
+  - shellcheck
+  - shfmt
+  - ansible
+  # Vendor repositories (apt_repositories above)
+  - kubectl
+  - helm
+  - rex # roles/ubuntu starts its server at boot
+  # Containers
+  - docker.io
+  - docker-compose-v2
+  # Desktop
+  - gparted
+  - unzip # for github_binaries
+  # Fonts named in chezmoi's fontconfig. Comic Code is a paid font: copy it
+  # into ~/.local/share/fonts by hand.
+  - fonts-inter
+  - fonts-ibm-plex
+  - flatpak
+  - openssh-server
+
+# .deb files that are not in any apt repository. They do not update by
+# themselves: change the URL to upgrade.
+apt_debs:
+  - https://github.com/pingdotgg/t3code/releases/download/v0.1.15/T3-Code-0.1.15-amd64.deb
+  - https://github.com/derailed/k9s/releases/download/v0.60.0/k9s_linux_amd64.deb
+
+# Tools that Ubuntu 24.04 does not package, from their GitHub release on
+# both releases. roles/pkgs unpacks `member` into /opt/<name>-<version> and
+# links it as /usr/local/bin/<name>. Change the version to upgrade.
+github_binaries:
+  - name: kanata
+    version: "1.12.0"
+    url: https://github.com/jtroo/kanata/releases/download/v1.12.0/linux-binaries-x64.zip
+    member: kanata_linux_x64
+  - name: lazygit
+    version: "0.67.0"
+    url: https://github.com/jesseduffield/lazygit/releases/download/v0.67.0/lazygit_0.67.0_linux_x86_64.tar.gz
+    member: lazygit
+
+# Installed globally with npm.
+npm_packages:
+  - bash-language-server
+  - "@fsouza/prettierd"
+
+# Built with Ubuntu's cargo-1.91 into ~/.cargo/bin.
+cargo_packages:
+  - stylua
+  - shellharden
+
+flatpak_packages:
+  - com.brave.Browser
+  - dev.zed.Zed
+  - com.bitwarden.desktop
+
+# Only the tools that exist only in Nix.
+nix_profile_packages:
+  - devenv
+  - nixd
+  - nixfmt-rfc-style
+
+# Official install scripts, run as the user (roles/pkgs tasks/upstream.yml).
+upstream_installers:
+  - chezmoi
+  - starship # not in Ubuntu 24.04
+  - claude-code
+  - codegraph
+  - rtk

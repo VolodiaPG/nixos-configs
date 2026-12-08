@@ -1,0 +1,32 @@
+---
+- name: pkgs | create GitHub release directories
+  ansible.builtin.file:
+    path: /opt/{{ item.name }}-{{ item.version }}
+    state: directory
+    mode: "0755"
+  loop: "{{ github_binaries }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+
+- name: pkgs | unpack GitHub releases
+  ansible.builtin.unarchive:
+    src: "{{ item.url }}"
+    dest: /opt/{{ item.name }}-{{ item.version }}
+    remote_src: true
+    include: ["{{ item.member }}"]
+    creates: /opt/{{ item.name }}-{{ item.version }}/{{ item.member }}
+  loop: "{{ github_binaries }}"
+  loop_control:
+    label: "{{ item.name }} {{ item.version }}"
+  become: true
+
+- name: pkgs | link GitHub release binaries into /usr/local/bin
+  ansible.builtin.file:
+    src: /opt/{{ item.name }}-{{ item.version }}/{{ item.member }}
+    dest: /usr/local/bin/{{ item.name }}
+    state: link
+  loop: "{{ github_binaries }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true

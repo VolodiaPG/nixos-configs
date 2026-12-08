@@ -1,3 +1,0 @@
----
-# pkgs: platform-dispatching package role (dnf/rpmfusion/copr/flatpak/nix)
-dependencies: []

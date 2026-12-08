@@ -32,6 +32,10 @@ root_group: "{{ 'wheel' if ansible_system == 'Darwin' else 'root' }}"
 
 tailnet: "goblin-alewife.ts.net"
 
+# Determinate Nix and the nix_profile_packages list. Set to false on a host
+# to skip both.
+nix_enabled: true
+
 # Both storagebox users are live (PLAN.MD §0): the general account and the
 # backup sub-account.
 hetzner_user: "u593939"

@@ -84,7 +84,10 @@
     # carries the installer's SSH-only hook, which is why it looked fine
     # over ssh. Managing it here also makes a fresh install idempotent: the
     # markers match what the installer writes, so this is a no-op there.
+    # macOS only: Ubuntu's zsh reads /etc/zsh/zshrc, which the installer
+    # manages by itself.
     - name: Ensure zsh sources nix-daemon.sh (/etc/zshrc)
+      when: ansible_system == 'Darwin'
       ansible.builtin.blockinfile:
         path: /etc/zshrc
         marker: "# {mark}"

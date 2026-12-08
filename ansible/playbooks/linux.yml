@@ -1,32 +1,25 @@
 ---
-- name: Configure Linux hosts
+- name: Configure Linux hosts (work and personal)
   hosts: linux
   gather_facts: true
-  # Order matters: `nix` installs the Nix binary that `pkgs` needs for
-  # nix_profile_packages, and `pkgs` installs the packages that `base`
-  # (fail2ban, earlyoom) and `users` (zsh as the login shell) configure.
-  # Running pkgs first lets a single run converge instead of needing two.
+  # pkgs first: the roles after it configure what it installs.
   roles:
-    - nix
+    - role: nix
+      when: nix_enabled
     - pkgs
-    # After pkgs (nodejs-npm, and Claude Code's upstream installer).
+    # After pkgs (npm).
     - claude_wrapper
-    - base
-    - users
-    # After users: the syncthing user unit relies on lingering being enabled.
+    - ubuntu
+
+- name: Configure personal Linux hosts
+  hosts: personal
+  gather_facts: false
+  roles:
+    - personal
+    # The syncthing user unit relies on lingering (roles/ubuntu).
     - syncthing
-    - shell
-    - networking
-    - vpn
     - audio
-    - virtualization
-    - desktop_linux
-    # After pkgs (freecad from dnf).
-    - freecad_mcp
-    - kde
-    - ssh_agent
     - nvidia
     - svp
-    - gaming
+    - freecad_mcp
     - secrets
-    - chezmoi

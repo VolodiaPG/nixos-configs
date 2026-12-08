@@ -20,9 +20,8 @@
 
 - name: "svp | install runtime dependencies"
   become: true
-  ansible.builtin.dnf:
-    name: "{{ svp_dnf_packages }}"
-    state: present
+  ansible.builtin.apt:
+    name: "{{ svp_apt_packages }}"
 
 - name: "svp | read the installed archive list"
   ansible.builtin.slurp:
@@ -105,10 +104,8 @@
 
 # SVP only works with its bundled mpv, which is built against the bundled
 # VapourSynth and Python 3.12 ("DO NOT install mpv via package manager",
-# wiki/SVP:Linux). /usr/local/bin comes before /usr/bin in PATH, so these
-# shadow Nobara's mpv for the shell and for mpv.desktop (Exec=mpv).
-# Nobara's mpv package stays installed for its desktop file and MIME
-# associations.
+# wiki/SVP:Linux). This puts them on PATH as /usr/local/bin/mpv and
+# /usr/local/bin/SVPManager.
 - name: "svp | put SVPManager and SVP's mpv on PATH"
   become: true
   ansible.builtin.file:

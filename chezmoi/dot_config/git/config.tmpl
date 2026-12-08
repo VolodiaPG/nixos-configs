@@ -24,8 +24,10 @@
 	editor = "vim"
 
 
+{{- if lookPath "difft" }}
 [diff]
 	external = "difft"
+{{- end }}
 
 [gpg]
 	format = "ssh"

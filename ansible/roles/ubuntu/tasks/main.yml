@@ -1,0 +1,169 @@
+---
+# System configuration shared by every Ubuntu host (work and personal).
+# Everything else keeps the Ubuntu default. The installer sets the locale,
+# time zone and keyboard.
+
+# --- user -----------------------------------------------------------------
+# The installer creates the user. This adds the groups and the login shell.
+- name: ubuntu | create the uinput group (kanata)
+  ansible.builtin.group:
+    name: uinput
+    system: true
+  become: true
+
+- name: ubuntu | groups and zsh for {{ username }}
+  ansible.builtin.user:
+    name: "{{ username }}"
+    shell: /usr/bin/zsh
+    groups: "{{ ubuntu_user_groups }}"
+    append: true
+  become: true
+
+# The kanata, rex and syncthing user services must run without a login.
+- name: ubuntu | enable lingering for {{ username }}
+  ansible.builtin.command: loginctl enable-linger {{ username }}
+  args:
+    creates: /var/lib/systemd/linger/{{ username }}
+  become: true
+
+# --- ssh ------------------------------------------------------------------
+# exclusive removes every other key. Work hosts set
+# ubuntu_ssh_keys_exclusive: false to keep keys that someone else manages.
+- name: ubuntu | authorized_keys for {{ username }}
+  ansible.posix.authorized_key:
+    user: "{{ username }}"
+    key: "{{ ssh_keys | join('\n') }}"
+    exclusive: "{{ ubuntu_ssh_keys_exclusive }}"
+
+- name: ubuntu | sshd accepts keys only
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-keys-only.conf
+    content: |
+      PasswordAuthentication no
+    mode: "0644"
+  become: true
+  notify: Restart ssh
+
+# --- docker -----------------------------------------------------------------
+- name: ubuntu | docker daemon.json
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ {'bip': ubuntu_docker_bip} | to_nice_json }}\n"
+    mode: "0644"
+  become: true
+  notify: Restart docker
+
+- name: ubuntu | weekly docker prune units
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/{{ item.name }}
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop:
+    - name: docker-prune.service
+      content: |
+        [Unit]
+        Description=Prune unused docker data
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/docker system prune -f
+    - name: docker-prune.timer
+      content: |
+        [Unit]
+        Description=Weekly docker prune
+        [Timer]
+        OnCalendar=weekly
+        Persistent=true
+        [Install]
+        WantedBy=timers.target
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+
+- name: ubuntu | enable the docker prune timer
+  ansible.builtin.systemd_service:
+    name: docker-prune.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true
+
+# --- udev and kernel modules ------------------------------------------------
+- name: ubuntu | udev rules
+  ansible.builtin.copy:
+    dest: /etc/udev/rules.d/{{ item.name }}
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop:
+    # kanata writes key events to /dev/uinput.
+    - name: 99-uinput.rules
+      content: |
+        KERNEL=="uinput", MODE="0660", GROUP="uinput", OPTIONS+="static_node=uinput"
+    # WebHID and WebUSB in the browser.
+    - name: 70-browser-device-access.rules
+      content: |
+        SUBSYSTEM=="hidraw", TAG+="uaccess"
+        SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", TAG+="uaccess"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+  notify: Reload udev rules
+
+- name: ubuntu | load uinput now and at boot
+  community.general.modprobe:
+    name: uinput
+    persistent: present
+  become: true
+
+# --- kanata -----------------------------------------------------------------
+# roles/pkgs installs /usr/local/bin/kanata (github_binaries). After a kanata
+# upgrade, the new version runs from the next reboot or unit restart.
+# concurrent-tap-hold is commented out in static/kanata.lisp because the
+# NixOS kanata module adds it by itself. Enable it in the deployed copy.
+- name: ubuntu | kanata directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ home_dir }}/.config/kanata"
+    - "{{ home_dir }}/.config/systemd/user"
+
+- name: ubuntu | kanata configuration
+  ansible.builtin.copy:
+    dest: "{{ home_dir }}/.config/kanata/kanata.lisp"
+    content: "{{ lookup('file', ubuntu_kanata_config_src) | regex_replace('(?m)^;;\\s*(\\(defcfg concurrent-tap-hold yes\\))\\s*$', '\\1') }}\n"
+    mode: "0644"
+  register: ubuntu_kanata_config
+
+- name: ubuntu | kanata user unit
+  ansible.builtin.copy:
+    dest: "{{ home_dir }}/.config/systemd/user/kanata.service"
+    content: |
+      [Unit]
+      Description=kanata keyboard remapper
+      [Service]
+      ExecStart=/usr/local/bin/kanata -c %h/.config/kanata/kanata.lisp
+      Restart=always
+      RestartSec=1s
+      [Install]
+      WantedBy=default.target
+    mode: "0644"
+  register: ubuntu_kanata_unit
+
+- name: ubuntu | enable kanata
+  ansible.builtin.systemd_service:
+    name: kanata.service
+    scope: user
+    enabled: true
+    daemon_reload: true
+    state: "{{ 'restarted' if (ubuntu_kanata_config.changed or ubuntu_kanata_unit.changed) else 'started' }}"
+
+# --- rex --------------------------------------------------------------------
+# roles/pkgs installs Rex. This starts a Rex server for the user at boot, so
+# Rex for Mac can open sessions on this host over SSH. `rex server install` writes
+# rex.service and rex.socket to ~/.config/systemd/user and enables the socket.
+# Lingering (above) keeps the server running without a login.
+- name: ubuntu | start the Rex server at boot
+  ansible.builtin.command: rex server install
+  args:
+    creates: "{{ home_dir }}/.config/systemd/user/rex.socket"

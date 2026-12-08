@@ -1,17 +1,6 @@
 ---
 # ssh_agent: retire the Bitwarden SSH agent setup. See defaults/main.yml.
 
-# Earlier versions masked these units. Unmask them so Plasma can start
-# the OpenSSH agent again.
-- name: ssh_agent | Linux | unmask OpenSSH's user ssh-agent
-  when: ansible_system == 'Linux'
-  become: true
-  ansible.builtin.systemd_service:
-    name: "{{ item }}"
-    scope: global
-    masked: false
-  loop: "{{ ssh_agent_linux_units }}"
-
 - name: ssh_agent | macOS | retire old LaunchAgents
   when: ansible_system == 'Darwin'
   block:

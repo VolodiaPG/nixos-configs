@@ -1,118 +1,47 @@
 ---
-# nvidia: msi-only NVIDIA remainder (PLAN.MD task 4.5). Nobara's NVIDIA
-# edition ships the proprietary driver already -- this role does NOT
-# install/build any driver. It only ports what's genuinely msi-specific
-# from configurations/nixos/msi/configuration.nix: the nouveau/iTCO_wdt
-# blacklist and the nvidia-frequency clock-ramp workaround.
-#
-# nvidia-container-toolkit IS ported (see "Container toolkit" below).
-#
-# NOT ported (from modules/nixos/nvidia.nix): cudaSupport/CUDA nixpkgs
-# variant, virtualisation.docker CDI settings (docker >= 28 enables CDI by
-# default), hardware.graphics extraPackages (vaapi/vdpau/mesa -- those are Nobara/
-# Fedora graphics-stack defaults, not msi deltas). CUDA in particular was
-# grepped for across the whole Nix tree before dropping it: the only two
-# consumers found were
-#   - immich-ml.nix, gated by `my.immich-ml.enable`, which is `false` on
-#     msi (configurations/nixos/msi/default.nix:65) -- matches PLAN.MD.
-#   - packages/mpv-rife (RIFE/VapourSynth/TensorRT via cudaPackages),
-#     which PLAN.MD itself drops in the mpv/task-2.8 section ("Dropped.
-#     Keep mpv.conf/input.conf; drop the RIFE/VapourSynth/TensorRT
-#     stack.").
-# With both gone, nothing on the migrated host needs the CUDA nixpkgs
-# variant, so it is not represented in this role at all. See the report
-# for the exact grep.
+# nvidia: msi-only NVIDIA extras. The driver comes from the Ubuntu
+# installer ("Install third-party software"). nvidia-container-toolkit
+# comes from roles/pkgs. Docker 28 and later reads its CDI specs by itself.
 
-- name: "Guard | nvidia role is Linux-only"
-  ansible.builtin.assert:
-    that:
-      - ansible_facts['system'] == 'Linux'
-    fail_msg: "roles/nvidia is Linux-only (modprobe.d/dracut/systemd); this host is {{ ansible_facts['system'] }}."
-  when: ansible_facts['system'] is defined
-
-# --- GPU presence guard: no-op on a host with no NVIDIA GPU ---------------
-# PCI-based, not driver-state-based, so it is correct even if the
-# proprietary driver somehow isn't loaded yet (e.g. right after a fresh
-# blacklist change but before a reboot).
-- name: "Detect | probe PCI bus for an NVIDIA (vendor 10de) device"
-  ansible.builtin.command:
-    cmd: "lspci -d 10de: -n"
-  register: _nvidia_pci
-  changed_when: false
-  failed_when: false
-  check_mode: false
-  when: ansible_facts['system'] == 'Linux'
-
-- name: "Detect | set nvidia_present fact"
-  ansible.builtin.set_fact:
-    nvidia_present: "{{ (_nvidia_pci.rc | default(1)) == 0 and (_nvidia_pci.stdout | default('') | trim | length > 0) }}"
-
-- name: "Skip | no NVIDIA GPU detected on this host"
-  ansible.builtin.debug:
-    msg: >-
-      Skipping roles/nvidia: no PCI device with vendor ID 10de (NVIDIA)
-      was found. This role is a no-op here.
-  when: not nvidia_present
-
-- name: "NVIDIA | apply msi-specific remainder"
+# nouveau must stay off the GPU that the proprietary driver owns.
+# iTCO_wdt is msi's Intel watchdog timer.
+- name: nvidia | blacklist nouveau and iTCO_wdt
+  ansible.builtin.copy:
+    dest: /etc/modprobe.d/blacklist-msi-nvidia.conf
+    content: |
+      blacklist nouveau
+      blacklist iTCO_wdt
+    mode: "0644"
   become: true
-  when:
-    - ansible_facts['system'] == 'Linux'
-    - nvidia_present
-  block:
-    # --- blacklist nouveau + iTCO_wdt -------------------------------------
-    - name: "Blacklist | write modprobe.d drop-in (nouveau, iTCO_wdt)"
-      ansible.builtin.template:
-        src: blacklist-msi-nvidia.conf.j2
-        dest: "{{ nvidia_blacklist_conf_path }}"
-        owner: root
-        group: root
-        mode: "0644"
-      notify: "regenerate dracut initramfs"
+  notify: Update initramfs
 
-    # --- clock-ramp workaround ---------------------------------------------
-    - name: "Clock lock | write nvidia-frequency.service unit"
-      ansible.builtin.template:
-        src: nvidia-frequency.service.j2
-        dest: "{{ nvidia_frequency_unit_path }}"
-        owner: root
-        group: root
-        mode: "0644"
-      register: _nvidia_frequency_unit
-      notify:
-        - "reload systemd units"
-        - "restart nvidia-frequency"
+# The GPU is slow to raise its clocks from idle, which makes scrolling
+# stutter. Lock the memory and graphics clocks to fixed ranges.
+- name: nvidia | clock lock unit
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/nvidia-frequency.service
+    content: |
+      [Unit]
+      Description=Lock NVIDIA GPU memory and graphics clocks
+      After=nvidia-persistenced.service
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart=/usr/bin/nvidia-smi -lmc 5001,10501
+      ExecStart=/usr/bin/nvidia-smi -lgc 210,3105
+      [Install]
+      WantedBy=multi-user.target
+    mode: "0644"
+  register: nvidia_frequency_unit
+  become: true
 
-    - name: "Clock lock | enable and start nvidia-frequency.service"
-      ansible.builtin.systemd_service:
-        name: nvidia-frequency.service
-        enabled: true
-        state: started
-        daemon_reload: "{{ _nvidia_frequency_unit.changed }}"
-
-    # --- nvidia-container-toolkit (CDI) -------------------------------------
-    # Not in Fedora/Nobara repos; installed from NVIDIA's own repo. The RPM
-    # ships nvidia-cdi-refresh.{path,service}, the equivalent of NixOS's
-    # nvidia-container-toolkit-cdi-generator: it regenerates
-    # /var/run/cdi/nvidia.yaml on boot and on driver change.
-    # Usage: docker run --device=nvidia.com/gpu=all ...
-    - name: "Container toolkit | NVIDIA repo"
-      ansible.builtin.yum_repository:
-        name: nvidia-container-toolkit
-        description: NVIDIA Container Toolkit
-        baseurl: "{{ nvidia_container_toolkit_repo_baseurl }}"
-        gpgcheck: true
-        gpgkey: "{{ nvidia_container_toolkit_repo_gpgkey }}"
-        repo_gpgcheck: false
-        enabled: true
-
-    - name: "Container toolkit | install nvidia-container-toolkit"
-      ansible.builtin.dnf:
-        name: nvidia-container-toolkit
-        state: present
-
-    - name: "Container toolkit | enable CDI spec refresh"
-      ansible.builtin.systemd_service:
-        name: nvidia-cdi-refresh.path
-        enabled: true
-        state: started
+- name: nvidia | enable the clock lock and the CDI spec refresh
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    enabled: true
+    state: "{{ 'restarted' if nvidia_frequency_unit.changed and item == 'nvidia-frequency.service' else 'started' }}"
+    daemon_reload: true
+  loop:
+    - nvidia-frequency.service
+    - nvidia-cdi-refresh.path
+  become: true

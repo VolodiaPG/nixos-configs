@@ -30,7 +30,7 @@ unset profile
 # Replaces Home Manager's /etc/profiles/per-user/$USER/bin and
 # ~/.nix-profile/bin injection. Prepended lowest-priority first;
 # `typeset -U path` above keeps it de-duplicated across nested shells.
-for _dir in /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin"; do
+for _dir in /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin" "$HOME/.cargo/bin"; do
   [[ -d $_dir ]] && path=("$_dir" $path)
 done
 {{- if eq .chezmoi.os "darwin" }}

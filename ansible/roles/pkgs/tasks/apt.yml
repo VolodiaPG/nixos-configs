@@ -1,0 +1,60 @@
+---
+- name: pkgs | Steam needs the i386 architecture and the license answer
+  when: "'steam-installer' in pkgs_apt_packages"
+  become: true
+  block:
+    - name: pkgs | enable the i386 architecture
+      ansible.builtin.shell: |
+        dpkg --print-foreign-architectures | grep -qx i386 && exit 0
+        dpkg --add-architecture i386 && echo added
+      register: pkgs_i386
+      changed_when: "'added' in pkgs_i386.stdout"
+
+    # Without this, the non-interactive install stops at the license question.
+    - name: pkgs | accept the Steam license
+      ansible.builtin.debconf:
+        name: steam-installer
+        question: steam/question
+        value: I AGREE
+        vtype: select
+
+# ansible.builtin.deb822_repository needs python3-debian on the host.
+- name: pkgs | install python3-debian
+  ansible.builtin.apt:
+    name: python3-debian
+  become: true
+
+- name: pkgs | add vendor apt repositories
+  ansible.builtin.deb822_repository:
+    name: "{{ item.name }}"
+    uris: "{{ item.uris }}"
+    suites: "{{ item.suites }}"
+    components: "{{ item.components | default(omit) }}"
+    signed_by: "{{ item.signed_by }}"
+  loop: "{{ pkgs_apt_repositories }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+
+# Before the install below, so apt already follows the pins on the first run.
+- name: pkgs | apt pins
+  ansible.builtin.copy:
+    dest: "/etc/apt/preferences.d/{{ item.name }}"
+    content: "{{ item.content }}"
+    mode: "0644"
+  loop: "{{ apt_preferences }}"
+  loop_control:
+    label: "{{ item.name }}"
+  become: true
+
+- name: pkgs | install apt packages
+  ansible.builtin.apt:
+    name: "{{ pkgs_apt_packages }}"
+    update_cache: true
+  become: true
+
+- name: pkgs | install .deb files
+  ansible.builtin.apt:
+    deb: "{{ item }}"
+  loop: "{{ apt_debs }}"
+  become: true

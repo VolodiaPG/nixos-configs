@@ -1,0 +1,2 @@
+---
+personal_tailscale_authkey: "{{ vault_tailscale_authkey | default('') }}"

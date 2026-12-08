@@ -1,0 +1,14 @@
+---
+- name: pkgs | install npm packages globally
+  community.general.npm:
+    name: "{{ item }}"
+    global: true
+  loop: "{{ npm_packages }}"
+  become: true
+
+# Builds from source into ~/.cargo/bin as the user. The first run is slow.
+- name: pkgs | install cargo packages
+  community.general.cargo:
+    name: "{{ cargo_packages }}"
+    locked: true
+    executable: /usr/bin/cargo-1.91

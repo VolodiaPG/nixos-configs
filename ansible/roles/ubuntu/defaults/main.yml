@@ -1,0 +1,11 @@
+---
+ubuntu_user_groups:
+  - audio
+  - dialout
+  - docker
+  - input
+  - uinput
+ubuntu_ssh_keys_exclusive: true
+# Keeps Docker's bridge away from the LAN's 172.17.0.0/16 default.
+ubuntu_docker_bip: "192.168.234.1/24"
+ubuntu_kanata_config_src: "{{ playbook_dir }}/../../static/kanata.lisp"

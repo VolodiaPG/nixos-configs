@@ -1,0 +1,2 @@
+# The USB DAC (Qudelix-5K) crackles when USB autosuspend is on.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{bInterfaceClass}=="01", ATTR{power/autosuspend}="-1", ATTR{power/control}="on"
