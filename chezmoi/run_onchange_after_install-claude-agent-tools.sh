@@ -8,7 +8,8 @@
 # idempotent merge installers, and we just run them:
 #
 #   rtk init -g --auto-patch   -> PreToolUse hook in ~/.claude/settings.json
-#   codegraph install --target=claude -> MCP server entry in ~/.claude.json
+#   codegraph install --target=claude,opencode -> MCP server entry in
+#     ~/.claude.json and in OpenCode's configuration
 #
 # Both merge their own block and leave unrelated keys alone, so re-running is
 # safe and a hand-edited settings.json survives. `run_onchange_` (not
@@ -40,10 +41,33 @@ else
   echo "claude-agent-tools: rtk not on PATH, skipping hook install" >&2
 fi
 
-if command -v codegraph >/dev/null 2>&1; then
-  # --target=claude: wire up Claude Code only, not every agent codegraph can
-  # detect. --yes implies --location=global and is non-interactive.
-  CODEGRAPH_TELEMETRY=0 codegraph install --yes --target=claude
+# Wire up only the agents this host has: Claude Code on personal hosts and
+# the macbook, OpenCode on work hosts. Not every agent codegraph can detect.
+# ~/.local/bin/claude is chezmoi's wrapper and exists on every host, so look
+# for the real Claude Code as the wrapper does: elsewhere on PATH, or in the
+# native installer's versions directory.
+has_claude() {
+  [ -d "$HOME/.local/share/claude/versions" ] && return 0
+  old_ifs=$IFS
+  IFS=:
+  for dir in $PATH; do
+    [ "$dir" = "$HOME/.local/bin" ] && continue
+    if [ -x "$dir/claude" ]; then
+      IFS=$old_ifs
+      return 0
+    fi
+  done
+  IFS=$old_ifs
+  return 1
+}
+targets=""
+has_claude && targets="claude"
+command -v opencode >/dev/null 2>&1 && targets="${targets:+$targets,}opencode"
+if command -v codegraph >/dev/null 2>&1 && [ -n "$targets" ]; then
+  # --yes implies --location=global and is non-interactive.
+  CODEGRAPH_TELEMETRY=0 codegraph install --yes --target="$targets"
+elif command -v codegraph >/dev/null 2>&1; then
+  echo "claude-agent-tools: no claude or opencode on PATH, skipping MCP install" >&2
 else
   echo "claude-agent-tools: codegraph not on PATH, skipping MCP install" >&2
 fi
