@@ -19,7 +19,7 @@
     - ssh_agent
     - syncthing
     # After homebrew (node, claude-code@latest).
-    - claude_wrapper
+    - caveman
     - pkgs
     # After homebrew (freecad cask).
     - freecad_mcp

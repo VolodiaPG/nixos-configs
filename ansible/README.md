@@ -17,12 +17,13 @@ Each Linux host is in exactly one profile group in `inventory/hosts.yml`: `perso
 Both profiles get the shared part:
 
 - The packages in `inventory/group_vars/linux.yml`: CLI and development tools, Docker, Rex, kanata, lazygit, starship, rtk, codegraph, T3 Code, Brave, Zed and Bitwarden.
+- caveman, with a wrapper that runs the agent through it: `/usr/bin/claude-custom` on personal hosts, `/usr/bin/opencode-custom` on work hosts (`roles/caveman`).
 - The system configuration in `roles/ubuntu`: login shell, groups, SSH keys, key-only SSH, Docker, udev rules, kanata and the Rex server.
 
 The personal profile also gets:
 
 - The packages in `inventory/group_vars/personal.yml`: Claude Code, gh, uv, Tailscale, Syncthing, Steam, the NVIDIA container toolkit, audio tools, GIMP, Inkscape, qBittorrent, FileZilla, Signal, Legcord and FreeCAD.
-- The roles `personal` (Tailscale login, `/Games` mount), `claude_wrapper` (caveman and `claude-custom`), `syncthing`, `audio`, `nvidia`, `svp`, `freecad_mcp` and `secrets`.
+- The roles `personal` (Tailscale login, `/Games` mount), `syncthing`, `audio`, `nvidia`, `svp`, `freecad_mcp` and `secrets`.
 
 The work profile also gets:
 

@@ -41,8 +41,8 @@ profile_flatpak_packages:
   - org.signal.Signal
   - org.freecad.FreeCAD # not in Ubuntu 26.04
 
-# Claude Code is on personal hosts only. roles/claude_wrapper (personal
-# play) adds caveman and /usr/bin/claude-custom. uv provides uvx for the
+# Claude Code is on personal hosts only. roles/caveman adds
+# /usr/bin/claude-custom. uv provides uvx for the
 # FreeCAD MCP server (chezmoi's run_onchange_after_install-claude-agent-tools.sh).
 profile_upstream_installers:
   - claude-code

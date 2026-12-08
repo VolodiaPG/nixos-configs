@@ -1,0 +1,6 @@
+#!/bin/bash
+# Managed by Ansible (roles/caveman). Do not edit by hand.
+# `{{ caveman_agent }}-custom ARGS` runs {{ caveman_agent }} through caveman.
+# `{{ caveman_agent }}` itself is left untouched, and caveman finds it on
+# PATH as usual.
+exec {{ caveman_bin }} {{ caveman_agent }} "$@"

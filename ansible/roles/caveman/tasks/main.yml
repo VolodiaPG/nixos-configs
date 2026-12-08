@@ -1,0 +1,28 @@
+---
+# caveman: install caveman and a system-wide `<agent>-custom` that runs the
+# agent through it. The agent itself comes from roles/pkgs (Linux) or
+# roles/homebrew (macOS).
+
+- name: caveman | install caveman globally from npm
+  community.general.npm:
+    name: "{{ caveman_package }}"
+    global: true
+    state: present
+  become: "{{ caveman_npm_become | bool }}"
+
+- name: caveman | locate npm's global prefix
+  ansible.builtin.command: npm prefix -g
+  register: _caveman_npm_prefix
+  changed_when: false
+  check_mode: false
+
+- name: caveman | install the wrapper as {{ caveman_wrapper_path }}
+  ansible.builtin.template:
+    src: agent-custom.sh.j2
+    dest: "{{ caveman_wrapper_path }}"
+    owner: root
+    group: "{{ root_group }}"
+    mode: "0755"
+  vars:
+    caveman_bin: "{{ _caveman_npm_prefix.stdout | trim }}/bin/caveman"
+  become: true

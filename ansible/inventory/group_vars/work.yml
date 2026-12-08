@@ -8,5 +8,8 @@
 profile_npm_packages:
   - opencode-ai
 
+# roles/caveman wraps OpenCode instead of Claude: /usr/bin/opencode-custom.
+caveman_agent: opencode
+
 # Keep the SSH keys that someone else (for example IT) put on the host.
 ubuntu_ssh_keys_exclusive: false
