@@ -7,7 +7,8 @@
 # own them. Instead the two tools that need an entry in those files ship
 # idempotent merge installers, and we just run them:
 #
-#   rtk init -g --auto-patch   -> PreToolUse hook in ~/.claude/settings.json
+#   rtk init -g --auto-patch [--opencode] -> PreToolUse hook in
+#     ~/.claude/settings.json, and the OpenCode plugin
 #   codegraph install --target=claude,opencode -> MCP server entry in
 #     ~/.claude.json and in OpenCode's configuration
 #
@@ -33,16 +34,9 @@ export PATH
 # Must exist before either installer writes into it.
 mkdir -p "$HOME/.claude"
 
-if command -v rtk >/dev/null 2>&1; then
-  # --auto-patch: approve overwriting a stock hook block without prompting,
-  # but never touch unrelated content — safe to re-run.
-  RTK_TELEMETRY_DISABLED=1 rtk init -g --auto-patch
-else
-  echo "claude-agent-tools: rtk not on PATH, skipping hook install" >&2
-fi
-
 # Wire up only the agents this host has: Claude Code on personal hosts and
-# the macbook, OpenCode on work hosts. Not every agent codegraph can detect.
+# the macbook, OpenCode on work hosts. Not every agent rtk and codegraph can
+# detect.
 # ~/.local/bin/claude is chezmoi's wrapper and exists on every host, so look
 # for the real Claude Code as the wrapper does: elsewhere on PATH, or in the
 # native installer's versions directory.
@@ -63,6 +57,20 @@ has_claude() {
 targets=""
 has_claude && targets="claude"
 command -v opencode >/dev/null 2>&1 && targets="${targets:+$targets,}opencode"
+
+if command -v rtk >/dev/null 2>&1; then
+  # --auto-patch: approve overwriting a stock hook block without prompting,
+  # but never touch unrelated content — safe to re-run.
+  # --opencode adds the OpenCode plugin (~/.config/opencode/plugins/rtk.ts).
+  # rtk always writes the Claude hook too, which is harmless without Claude.
+  rtk_opencode=""
+  command -v opencode >/dev/null 2>&1 && rtk_opencode="--opencode"
+  # shellcheck disable=SC2086 # empty or one flag, split on purpose
+  RTK_TELEMETRY_DISABLED=1 rtk init -g --auto-patch $rtk_opencode
+else
+  echo "claude-agent-tools: rtk not on PATH, skipping hook install" >&2
+fi
+
 if command -v codegraph >/dev/null 2>&1 && [ -n "$targets" ]; then
   # --yes implies --location=global and is non-interactive.
   CODEGRAPH_TELEMETRY=0 codegraph install --yes --target="$targets"

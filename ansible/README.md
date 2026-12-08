@@ -29,7 +29,7 @@ The work profile also gets:
 
 - OpenCode (`opencode-ai` from npm), for the in-house models. T3 Code can drive it. Work hosts do not get Claude Code.
 
-When you apply the dotfiles, chezmoi connects codegraph's MCP server to the agents on the host: Claude Code on personal hosts, OpenCode on work hosts.
+When you apply the dotfiles, chezmoi connects rtk and codegraph to the agents on the host: Claude Code on personal hosts, OpenCode on work hosts.
 
 On a personal host older than Ubuntu 26.04, the `personal` role stops the run. On 24.04, WirePlumber 0.4 ignores the audio configuration without an error.
 
