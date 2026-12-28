@@ -511,6 +511,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-agents": {
+      "locked": {
+        "lastModified": 1798263493,
+        "narHash": "sha256-Xzd94Vb2UCVgPn2bCJ3LAsga+oRiIb8/d8sUdNqcZNY=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "nixpkgs-lib": {
       "locked": {
         "lastModified": 1788057806,
@@ -629,6 +645,7 @@
         "nix-wrapper-modules": "nix-wrapper-modules",
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_5",
+        "nixpkgs-agents": "nixpkgs-agents",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "simple-english": "simple-english",
         "srvos": "srvos"

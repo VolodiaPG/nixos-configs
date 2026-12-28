@@ -68,6 +68,8 @@ in
       ]
       ++ lib.optional cfg.claude.enable (custom "claude")
       ++ lib.optional cfg.opencode.enable (custom "opencode");
+      # `nativeOptOut` stops caveman from writing to ~/.claude/settings.json, which
+      # is a link to this repository.
       xdg.configFile."caveman/config.json".source = link "config/caveman/config.json";
     })
   ];

@@ -12,6 +12,7 @@
 
   config = lib.mkIf config.my.git.enable {
     home.packages = [
+      pkgs.difftastic # `git diff` uses it
       pkgs.git-crypt
       pkgs.lazygit
     ];

@@ -1,4 +1,9 @@
-{ flake, pkgs-unstable, ... }:
+{
+  flake,
+  pkgs-unstable,
+  pkgs-agents,
+  ...
+}:
 final: prev:
 let
   inherit (flake) inputs;
@@ -7,11 +12,16 @@ in
 {
   # Pulled forward from nixpkgs-unstable: newer than the pinned stable channel.
   inherit (pkgs-unstable)
-    claude-code
+    # Not from nixpkgs-agents: its codegraph refuses to run on Node.js 26, and its
+    # OpenCode is version 2, but wrappers/opencode.nix and its plugins are for
+    # version 1.
     codegraph
     opencode
-    rtk
     tailscale
+    ;
+  inherit (pkgs-agents)
+    claude-code
+    rtk
     ;
 
   # In-repo packages (packages/default.nix), also exposed as flake `packages`.

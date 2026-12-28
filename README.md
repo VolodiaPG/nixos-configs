@@ -188,7 +188,7 @@ just check            # lint hooks, and evaluate the NixOS hosts
 just fmt              # format the Nix files
 ```
 
-Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only them, run `nix flake update nixpkgs-unstable`. To update the caveman and simple-english plugins of OpenCode, run `nix flake update caveman simple-english`. Claude Code downloads its own copy of these two.
+Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only Claude Code and rtk, run `nix flake update nixpkgs-agents`. OpenCode stays on version 1, because its plugins here do not work with version 2. To update its caveman and simple-english plugins, run `nix flake update caveman simple-english`. Claude Code downloads its own copy of these two.
 
 If a switch breaks something, go back: `home-manager generations` lists the earlier ones, and each has an `activate` script.
 

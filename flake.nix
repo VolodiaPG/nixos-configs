@@ -4,6 +4,9 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/*";
     nixpkgs-unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    # Only for the coding agents, which need frequent updates. Separate, so that
+    # an update does not change home-server.
+    nixpkgs-agents.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -153,12 +156,16 @@
       );
 
       # The repo's own overlay: in-repo packages (packages/), plus selected
-      # attributes pulled forward from nixpkgs-unstable. See overlays/default.nix.
+      # attributes pulled forward from the newer nixpkgs. See overlays/default.nix.
       mkOverlay =
         system:
         import ./overlays/default.nix {
           inherit flake;
           pkgs-unstable = pkgsUnstableBySystem.${system};
+          pkgs-agents = import inputs.nixpkgs-agents {
+            inherit system;
+            config = nixpkgsConfig;
+          };
         };
 
       # Stable nixpkgs with the repo overlay applied, used by Home Manager and
