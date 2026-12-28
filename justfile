@@ -24,18 +24,6 @@ build host="home-server":
 deploy node="home-server" *flags:
     deploy .#{{ node }} --skip-checks {{ flags }}
 
-# --- Installer --------------------------------------------------------------
-
-# Build the installer ISO into ./result
-installer:
-    nom build .#nixosConfigurations.installer.config.system.build.isoImage
-
-# Write the ISO built by `just installer` to a device
-installer-burn devpath:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    dd if=$(ls {{ justfile_directory() }}/result/iso/nixos*) of={{ devpath }} bs=8M status=progress
-
 # --- Check / debug ----------------------------------------------------------
 
 # Lint hooks + evaluate every configuration

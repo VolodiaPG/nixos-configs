@@ -26,7 +26,6 @@ nix run github:volodiapg/nixos-configs#opencode
 | `work` | Ubuntu GNOME | Home Manager | `work`, `gnome` |
 | `macbook` | macOS | Home Manager | `personal` |
 | `home-server` | NixOS | Headless laptop: NAS, k3s, restic backups | |
-| `installer` | NixOS | Bootable installer ISO | |
 
 The top of [`flake.nix`](flake.nix) declares the hosts (`homeHosts` and `nixosHosts`).
 
@@ -44,9 +43,9 @@ dotfiles/               the configuration files
   config/<name>         linked to ~/.config/<name>
   claude/               linked into ~/.claude
 
-configurations/nixos/   home-server and the installer ISO
-modules/nixos/          NixOS modules for them
-secrets/                agenix secrets for them
+configurations/nixos/   home-server
+modules/nixos/          NixOS modules for it
+secrets/                agenix secrets for it
 overlays/, packages/    in-repo packages, and the coding agents from nixpkgs-unstable
 kubernetes/             manifests for the k3s workloads
 docs/                   runbook and references
@@ -181,7 +180,6 @@ just home msi         # build and activate a Home Manager host
 just home-build msi   # build it, do not activate
 
 just deploy           # deploy home-server over SSH (deploy-rs)
-just installer        # build the installer ISO
 
 just update           # update every input of the flake, on the same NixOS release
 just eval-all         # evaluate every host: the fastest "did I break it?"
@@ -218,6 +216,32 @@ just trace home-server                           # evaluate with a full stack tr
 
 Because the NixOS hosts run a `post-build-hook`, failed cachix pushes are in `/var/log/nix-push-hook.log`, not in the build output.
 
+### Reinstall it
+
+Warning: this erases `/dev/sda`. After the start from a USB stick, the names of the disks can be different, so first make sure with `lsblk` that `/dev/sda` is the system disk. The disk with `/data` is not in [`disk.nix`](configurations/nixos/home-server/disk.nix), so disko does not erase it.
+
+1. Start the computer with the [NixOS minimal ISO](https://nixos.org/download/).
+2. Format and mount the system disk:
+
+   ```sh
+   export NIX_CONFIG="experimental-features = nix-command flakes"
+   sudo -E nix run github:nix-community/disko -- --mode destroy,format,mount \
+     --flake github:volodiapg/nixos-configs#home-server
+   ```
+
+3. Copy my SSH key to the new disk. agenix needs it to decrypt the secrets, and without them there is no login password:
+
+   ```sh
+   sudo mkdir -p /mnt/persistent/home/volodia/.ssh
+   sudo cp id_ed25519 id_ed25519.pub /mnt/persistent/home/volodia/.ssh/
+   ```
+
+4. Install the system, then restart the computer:
+
+   ```sh
+   sudo -E nixos-install --no-root-passwd --flake github:volodiapg/nixos-configs#home-server
+   ```
+
 ## Secrets
 
 The secrets of home-server are [agenix](https://github.com/ryantm/agenix) files in `secrets/`, declared in `secrets/secrets.nix` and wired by `secrets/nixos.nix` and `secrets/home-manager.nix`.
@@ -230,7 +254,6 @@ just secret-new NAME.age  # create a new one
 ## CI
 
 - `deploy.yaml`: on a push to `main`, deploy `home-server`, and push the packages of `msi` and `home-server` to cachix.
-- `installer-iso.yaml`: build the installer ISO.
 
 GitHub does not run the workflows in `.github/workflows-disabled/`.
 

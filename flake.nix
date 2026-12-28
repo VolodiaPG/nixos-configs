@@ -30,7 +30,7 @@
       flake = false;
     };
 
-    # --- home-server and the installer ISO only ---------------------------
+    # --- home-server only -------------------------------------------------
     # Decrypts secrets/, for example the login password and the Tailscale key.
     agenix = {
       url = "github:ryantm/agenix";
@@ -116,7 +116,6 @@
       # Full NixOS. Each host is configurations/nixos/<name>/default.nix.
       nixosHosts = {
         home-server.system = "x86_64-linux";
-        installer.system = "x86_64-linux";
       };
 
       # Systems we publish per-system outputs (packages, devShells, checks) for.
@@ -268,8 +267,7 @@
       # The wrapped programs (wrappers/) carry their configuration, so they work
       # on any computer that has Nix: `nix run github:volodiapg/nixos-configs#nvim`.
       # The default is the complete terminal.
-      # The in-repo packages (packages/) are here so that `nix run .#xinstall`
-      # works (the installer ISO relies on it) and so that CI can build them.
+      # The in-repo packages (packages/) are here too, so that CI can build them.
       packages = forAllSystems (
         system:
         let

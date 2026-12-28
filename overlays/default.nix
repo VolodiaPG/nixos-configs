@@ -18,8 +18,6 @@ in
     caveman
     openrouter-credits
     tmux-session-color
-    xinstall
-    xmount
     ;
 
   # The sources of the agent plugins, for wrappers/opencode.nix.
