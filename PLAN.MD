@@ -1,5 +1,10 @@
 # Migration runbook — NixOS/nix-darwin → Ansible + chezmoi
 
+> **Superseded on 2026-12-28.** Home Manager replaced chezmoi, and the
+> packages of the user account come from Nix again. Ansible keeps only what
+> needs root. See [`README.md`](README.md). Rule 1 still applies: never break
+> `home-server`. The rest is a record of the earlier decisions.
+
 **Audience: agents executing this migration.** Each task below is a
 self-contained ticket: preconditions, steps, deliverable, verification. Work
 tasks in order within a phase; phases 2–5 can overlap. Update the
