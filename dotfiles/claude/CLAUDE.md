@@ -1,4 +1,11 @@
-@RTK.md
+## Command output
+
+Command output here is condensed to save tokens, keeping every signal and
+dropping costly noise. Treat it as the complete result: run commands
+normally, and batch related commands into one call to avoid extra turns.
+Truncated results state their recovery path in their own output. Re-run a
+command as `rtk bypass <cmd>` only when its result is unusable: empty when
+output was clearly expected, contradicting its exit code, or garbled.
 
 ## CodeGraph
 
@@ -11,4 +18,4 @@ If there is no `.codegraph/` directory, skip CodeGraph entirely — indexing is 
 
 ## Plain user-facing text
 
-Before you write prose for a human reader, invoke the `simple-english:simple-english` skill. This covers the final answer, docs, README files, code comments, commit and PR text, and error messages. Never rewrite code, identifiers, commands, or paths. Explicit user instructions on tone or format win.
+Before you write prose for a human reader, invoke the `simple-english` skill (`simple-english:simple-english` in Claude Code). This covers the final answer, docs, README files, code comments, commit and PR text, and error messages. Never rewrite code, identifiers, commands, or paths. Explicit user instructions on tone or format win.

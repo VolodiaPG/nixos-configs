@@ -5,7 +5,7 @@ description: Use whenever you write prose a human will read, in any project. Thi
 
 # Plain user-facing text
 
-Before you write prose for a human reader, invoke the `simple-english:simple-english` skill (from the simple-english plugin) with the Skill tool. Follow it for the final text.
+Before you write prose for a human reader, invoke the `simple-english` skill with the skill tool. In Claude Code its name is `simple-english:simple-english`. Follow it for the final text.
 
 Scope: only text meant for a person. Never rewrite code, identifiers, commands, paths, or quoted errors.
 

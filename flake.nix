@@ -16,6 +16,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # The plugins of the coding agents. Claude Code downloads its own copy
+    # (dotfiles/claude/settings.json), wrappers/opencode.nix reads these.
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
+    simple-english = {
+      url = "github:AminBlg/SimpleEnglish";
+      flake = false;
+    };
+
     # --- home-server and the installer ISO only ---------------------------
     agenix = {
       url = "https://flakehub.com/f/ryantm/agenix/*";

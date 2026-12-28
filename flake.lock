@@ -21,6 +21,22 @@
         "url": "https://flakehub.com/f/ryantm/agenix/%2A"
       }
     },
+    "caveman": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797996518,
+        "narHash": "sha256-I+2vZbJu/HXtbxy3pHch7eIymKoi3QxZ5zzUNmxBcTQ=",
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "rev": "95227c7c981aa64e97c2398cb3d704e2612fe4b7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JuliusBrussee",
+        "repo": "caveman",
+        "type": "github"
+      }
+    },
     "darwin": {
       "inputs": {
         "nixpkgs": [
@@ -601,6 +617,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "caveman": "caveman",
         "deploy-rs": "deploy-rs",
         "determinate": "determinate",
         "disko": "disko",
@@ -613,7 +630,24 @@
         "nixos-hardware": "nixos-hardware",
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-unstable": "nixpkgs-unstable",
+        "simple-english": "simple-english",
         "srvos": "srvos"
+      }
+    },
+    "simple-english": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798199615,
+        "narHash": "sha256-ig7+PdAbPR9gMdNdFj662JRIy4L3FL1Um2eFj+Yb174=",
+        "owner": "AminBlg",
+        "repo": "SimpleEnglish",
+        "rev": "1f90ffd6eb1de9f43b7e577c7eeeb89b38610639",
+        "type": "github"
+      },
+      "original": {
+        "owner": "AminBlg",
+        "repo": "SimpleEnglish",
+        "type": "github"
       }
     },
     "srvos": {

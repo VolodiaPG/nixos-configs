@@ -23,6 +23,9 @@ in
     xmount
     ;
 
+  # The sources of the agent plugins, for wrappers/opencode.nix.
+  agentPlugins = { inherit (inputs) caveman simple-english; };
+
   mosh = prev.mosh.overrideAttrs (
     old:
     let

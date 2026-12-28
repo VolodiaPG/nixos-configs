@@ -37,13 +37,22 @@ in
       # One by one: Claude Code and its plugins write other files next to them.
       home.file = {
         ".claude/CLAUDE.md".source = link "claude/CLAUDE.md";
-        ".claude/RTK.md".source = link "claude/RTK.md";
         ".claude/settings.json".source = link "claude/settings.json";
         ".claude/skills/plain-user-text".source = link "claude/skills/plain-user-text";
       };
     })
 
-    (mkIf cfg.opencode.enable { wrappers.opencode.enable = true; })
+    (mkIf cfg.opencode.enable {
+      wrappers.opencode = {
+        enable = true;
+        portable = false;
+      };
+      # The same files as Claude Code.
+      xdg.configFile = {
+        "opencode/AGENTS.md".source = link "claude/CLAUDE.md";
+        "opencode/skills/plain-user-text".source = link "claude/skills/plain-user-text";
+      };
+    })
 
     (mkIf (cfg.claude.enable || cfg.opencode.enable) {
       home.packages = [

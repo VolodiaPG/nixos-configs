@@ -149,6 +149,12 @@ my.gnome.extensions = [ pkgs.gnomeExtensions.vitals ];
 
 Home Manager owns the list of enabled extensions, so it turns off an extension that you enabled by hand.
 
+### Plugins of the coding agents
+
+Claude Code and OpenCode have the same plugins: rtk, codegraph, caveman and simple-english. They also read the same instructions, from `dotfiles/claude/CLAUDE.md`.
+
+To add a plugin, add it in two places: `dotfiles/claude/settings.json` for Claude Code, and `wrappers/opencode.nix` for OpenCode.
+
 ### T3 Code
 
 T3 Code finds `claude` or `opencode` on PATH. To run the agent through caveman, set the binary path of the provider to `claude-custom` or `opencode-custom` in the settings of T3 Code. The first time, start that command in a terminal: caveman then downloads its programs.
@@ -182,7 +188,7 @@ just check            # lint hooks, and evaluate the NixOS hosts
 just fmt              # format the Nix files
 ```
 
-Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only them, run `nix flake update nixpkgs-unstable`.
+Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only them, run `nix flake update nixpkgs-unstable`. To update the caveman and simple-english plugins of OpenCode, run `nix flake update caveman simple-english`. Claude Code downloads its own copy of these two.
 
 If a switch breaks something, go back: `home-manager generations` lists the earlier ones, and each has an `activate` script.
 
