@@ -110,3 +110,13 @@
       loop_control:
         label: "{{ item.domain }}.{{ item.key }}"
       notify: "{{ item.notify }}"
+
+    # ------------------------------------------------------------------
+    # 6. authorized_keys
+    # ------------------------------------------------------------------
+    # Not Home Manager: sshd refuses a symlink into the Nix store.
+    - name: darwin_defaults | authorized_keys for {{ username }}
+      ansible.posix.authorized_key:
+        user: "{{ username }}"
+        key: "{{ ssh_keys | join('\n') }}"
+        exclusive: true

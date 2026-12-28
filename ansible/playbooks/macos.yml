@@ -18,9 +18,6 @@
     # After homebrew: roles/syncthing runs the Homebrew syncthing binary.
     - ssh_agent
     - syncthing
-    # After homebrew (node, claude-code@latest).
-    - caveman
-    - pkgs
     # After homebrew (freecad cask).
     - freecad_mcp
     - darwin_defaults

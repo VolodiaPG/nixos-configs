@@ -3,13 +3,5 @@
 # work-only packages in the profile_* lists here (same format as
 # personal.yml).
 
-# Coding agent for work hosts, set up for the in-house models. T3 Code
-# (shared) can drive it. Claude Code is on personal hosts only.
-profile_npm_packages:
-  - opencode-ai
-
-# roles/caveman wraps OpenCode instead of Claude: /usr/bin/opencode-custom.
-caveman_agent: opencode
-
 # Keep the SSH keys that someone else (for example IT) put on the host.
 ubuntu_ssh_keys_exclusive: false

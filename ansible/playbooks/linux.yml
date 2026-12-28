@@ -7,8 +7,6 @@
     - role: nix
       when: nix_enabled
     - pkgs
-    # After pkgs (npm). Wraps claude, or opencode on work hosts.
-    - caveman
     - ubuntu
 
 - name: Configure personal Linux hosts

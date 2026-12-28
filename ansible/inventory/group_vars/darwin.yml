@@ -27,23 +27,15 @@
 brew_taps:
   - artzainnn/tap
 
-# §10b — the CLI tooling Home Manager provided. chezmoi is included here
-# (task 3.1 requires chezmoi on macOS too; it becomes the replacement for
-# the nix-darwin-provided chezmoi once nix-darwin is removed in task 6.1).
+# System tools, services, and what must exist before Home Manager runs. The
+# command line tools, the editor and Claude Code come from Home Manager
+# (configurations/home/macbook.nix in the root of this repository).
 brew_formulae:
   # ansible drives this entire migration, so the tool that applies the
   # config has to be part of the config — otherwise a rebuilt macbook
   # cannot run the playbook that rebuilds it. Already installed here;
   # declared in phase 6.1 after `brew leaves` turned it up as undeclared.
   - ansible
-  # Native-first policy (user decision, 2026-09-26). Both had come from Home
-  # Manager and lapsed with it. rtk was later reinstalled from brew by hand
-  # but never declared; nixfmt had not come back at all.
-  - rtk
-  # For caveman (roles/caveman installs it with npm). Before this,
-  # node was only here as a dependency.
-  - node
-  - nixfmt
   # Also undeclared and deliberately left that way, from the same
   # `brew leaves` diff: mole, ollama, and nirs/vmnet-helper/vmnet-helper.
   # Same treatment as the casks above — installed here, never installed or
@@ -55,26 +47,10 @@ brew_formulae:
   # is GC'd. Homebrew gives a stable prefix instead. roles/darwin_defaults
   # references it as {{ darwin_defaults_pam_reattach_path }}.
   - pam-reattach
-  - ripgrep
-  - fzf
-  - direnv
-  - zoxide
-  - starship
-  - lazygit
-  - chezmoi
-  - gdu
-  - grc
   - mosh
-  - just
-  - tmux
-  - neovim
   - git
-  - git-crypt
   - make
-  - go
-  - gopls
   - rust
-  - ruff
   - blink
   # rustfmt is deliberately absent: Homebrew lists it as an *oldname* of the
   # `rust` formula, not a formula of its own, so declaring both makes
@@ -82,31 +58,6 @@ brew_formulae:
   # or ambiguous: rust, rustfmt". `rust` above already provides the rustfmt
   # binary. (Fedora does ship a separate rustfmt package — see
   # docs/migration/package-map.md line 95 — so this is a macOS-only removal.)
-  - stylua
-  - shfmt
-  - shellcheck
-  - shellharden
-  - prettierd
-  - bash-language-server
-  - lua-language-server
-  - jq
-  - htop
-  - nmap
-  # GNU parallel is deliberately absent on macOS: Homebrew declares
-  # "parallel Conflicts with: moreutils (because both install a `parallel`
-  # executable)", and the two cannot be installed together. moreutils wins
-  # because it is load-bearing — modules/home/tmux.nix:14 pulls it in
-  # explicitly for `sponge`, which tmux.nix:81 uses in a tmux-resurrect
-  # post-save hook. pkgs.parallel (common-home.nix:119) has no user
-  # anywhere in the repo. Nix could ship both (separate store paths);
-  # Homebrew cannot. Fedora packages moreutils' copy as
-  # parallel-moreutils, so Linux keeps both — this is a macOS-only removal.
-  # If GNU parallel is ever wanted here, install it and run
-  # `brew link --overwrite parallel`: that takes the `parallel` name while
-  # leaving moreutils' sponge/ts/chronic/vipe linked.
-  - wget
-  - moreutils
-  - bottom
   - libgtop
   - lsof
   - python@3.13
@@ -114,13 +65,6 @@ brew_formulae:
   - syncthing
   - terminal-notifier
   - fswatch
-  # Home Manager's zsh plugins (~/.zsh/plugins/, store symlinks). chezmoi's
-  # ~/.config/zsh/20-completion.zsh already sources them from
-  # /opt/homebrew/share, but nothing installed them there — missed in the
-  # original package port because programs.zsh plugins are not packages in
-  # home.packages. Found in phase 6.1 while scripting the HM removal.
-  - zsh-autosuggestions
-  - zsh-completions
   - podman
   - podman-compose
   - texinfo
@@ -135,8 +79,6 @@ brew_formulae:
   # the ones macOS does ship only as g-prefixed names, so this adds nproc
   # without shadowing BSD stat/ls/date. Do not add gnubin to PATH.
   - coreutils
-  - k9s
-  - helm
 
 # §10a — the fixed cask set: 8-way intersection + steam/calibre (§0.2
 # explicit keeps) + kitty (carried regardless, not a §0.2 dispute) + zed
@@ -171,15 +113,8 @@ brew_casks:
   # diffing `brew list --cask` against it during phase 6.1). Adopted on the
   # user's explicit instruction.
   - brave-browser
-  - docker-desktop
   - claudeusagebar
   - legcord
-  # Native-first (user decision, 2026-09-26): Claude Code from Homebrew.
-  # The chezmoi wrapper ~/.local/bin/claude finds it on PATH. It is the
-  # @latest channel because that is what was already installed by hand,
-  # and Homebrew refuses `claude-code` alongside it ("Cask 'claude-code'
-  # conflicts with 'claude-code@latest'").
-  - claude-code@latest
   # Password manager. SSH keys come from ~/.ssh, not from Bitwarden.
   - bitwarden
   # DELIBERATELY NOT DECLARED, decided phase 6.1 from the same
@@ -189,16 +124,3 @@ brew_casks:
   # and simply do not come back on a rebuilt machine. mouseless was in this
   # group too and has since been uninstalled by hand, outside Ansible.
   # Listed only so the next diff does not read as an oversight.
-
-# Nix-native tools with no Homebrew formula (native-first policy,
-# 2026-09-26). roles/pkgs installs them with `nix profile add`. Both came
-# from Home Manager and have been missing since it was removed.
-nix_profile_packages:
-  - devenv
-  - nixd
-
-# Official upstream installer where Homebrew has nothing. codegraph was
-# already installed by hand with this same script; declaring it makes a
-# rebuilt macbook get it too.
-upstream_installers:
-  - codegraph

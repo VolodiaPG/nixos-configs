@@ -37,7 +37,6 @@ syncthing_darwin_plist_path: "{{ home_dir }}/Library/LaunchAgents/{{ syncthing_d
 syncthing_darwin_log_dir: "{{ home_dir }}/Library/Logs/Syncthing"
 
 # Linux. Ubuntu's package ships /usr/lib/systemd/user/syncthing.service; a
-# drop-in replaces only its ExecStart. .config/systemd is in
-# chezmoi/.chezmoiignore, so writing it here does not fight chezmoi.
+# drop-in replaces only its ExecStart. Home Manager does not manage this unit.
 syncthing_linux_bin: /usr/bin/syncthing
 syncthing_linux_dropin_path: "{{ home_dir }}/.config/systemd/user/syncthing.service.d/override.conf"

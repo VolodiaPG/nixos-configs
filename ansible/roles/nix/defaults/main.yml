@@ -58,13 +58,3 @@ nix_trusted_users:
 # /var/log/determinate-nix-daemon.log.
 nix_access_tokens: "{{ vault_access_token | default('', true) | regex_replace('^\\s*access-tokens\\s*=\\s*', '') | trim }}"
 nix_access_tokens_path: "/etc/nix/nix.access-tokens.conf"
-
-# nix-direnv: PLAN.MD "PHASE 2 — what it leaves behind" item 4.
-# ~/.config/direnv/lib/hm-nix-direnv.sh was resholved by Home Manager to a
-# hardcoded store path that will not survive cutover, so nix-direnv's flake
-# caching breaks. This role's job is to make sure a real, working
-# nix-direnv exists in the managed user's Nix profile again. Repointing
-# direnv's global direnvrc at it is a chezmoi-side fix this role does NOT
-# make (that file is outside roles/nix) — see tasks/main.yml.
-nix_install_nix_direnv: true
-nix_direnv_package: "nixpkgs#nix-direnv"

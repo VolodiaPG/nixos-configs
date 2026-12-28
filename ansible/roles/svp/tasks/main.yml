@@ -7,8 +7,8 @@
 # download each component's 7z archives (pinned in defaults/main.yml),
 # unpack them into one directory, then run core.full's add-menuitem.sh.
 # That is every operation in the components' install.js scripts, except
-# opt.mpv's mpv/initcfg.sh, which only copies a sample mpv.conf. chezmoi
-# owns ~/.config/mpv/mpv.conf, so it carries the one line SVP needs.
+# opt.mpv's mpv/initcfg.sh, which only copies a sample mpv.conf. The
+# lines SVP needs are in dotfiles/config/mpv/linux.conf.
 #
 # The install is read-only for the user. That is fine: SVP keeps its
 # settings under $HOME, and its vsmlrt.py writes the TensorRT engines it

@@ -17,6 +17,3 @@ msi host="msi" *flags="":
 # Any Linux host from inventory/hosts.yml, for example a work host.
 linux name *flags="":
     ansible-playbook playbooks/site.yml --limit {{ name }} -K {{ flags }}
-
-copy-chezmoi-toml host:
-    scp ~/.config/chezmoi/chezmoi.toml {{ host }}:~/.config/chezmoi/chezmoi.toml

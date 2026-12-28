@@ -3,7 +3,7 @@
 # group_vars/all/main.yml here.
 #
 # SSH keys now live in ~/.ssh. Shells get an agent from keychain
-# (chezmoi's 40-tools.zsh). This role only removes what the Bitwarden
+# (dotfiles/config/zsh/40-tools.zsh). This role only removes what the Bitwarden
 # setup left behind on macOS.
 #
 # Labels of the LaunchAgents that earlier versions installed.

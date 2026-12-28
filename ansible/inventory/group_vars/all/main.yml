@@ -11,9 +11,7 @@ full_name: "Volodia P.G."
 email: "volodia.parol-guarino@proton.me"
 signing_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIH7eU7+cUxzOuU3lfwKODvOvCVa6PM635CwP66Qv05RT"
 
-# homeDirectory/chezmoiDirectory were stdenv-conditional functions in Nix.
 home_dir: "{{ '/Users/' if ansible_system == 'Darwin' else '/home/' }}{{ username }}"
-chezmoi_dir: "{{ home_dir }}/Documents/nixos-configs"
 
 # Primary group of {{ username }}, which is NOT the same on both platforms:
 # Fedora/Nobara create a user-private group named after the user, while
@@ -32,8 +30,8 @@ root_group: "{{ 'wheel' if ansible_system == 'Darwin' else 'root' }}"
 
 tailnet: "goblin-alewife.ts.net"
 
-# Determinate Nix and the nix_profile_packages list. Set to false on a host
-# to skip both.
+# Determinate Nix, which Home Manager needs. Set to false on a host that must
+# not have Nix.
 nix_enabled: true
 
 # Both storagebox users are live (PLAN.MD §0): the general account and the

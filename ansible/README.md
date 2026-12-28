@@ -1,6 +1,6 @@
 # Ansible
 
-This directory configures Linux and macOS hosts from the macbook. The macbook is the control node: you run every `ansible-playbook` and `just` command below on it, from this directory.
+This directory configures the operating system of Linux and macOS hosts from the macbook: what needs root, and graphical programs. [Home Manager](../README.md) configures the user account: the shell, the command line tools, the editor, the coding agents and the GNOME settings. The macbook is the control node: you run every `ansible-playbook` and `just` command below on it, from this directory.
 
 | Host type | Ubuntu release | Playbook |
 | --- | --- | --- |
@@ -16,24 +16,20 @@ Each Linux host is in exactly one profile group in `inventory/hosts.yml`: `perso
 
 Both profiles get the shared part:
 
-- The packages in `inventory/group_vars/linux.yml`: CLI and development tools, Docker, Rex, kanata, lazygit, starship, rtk, codegraph, T3 Code, Brave, Zed and Bitwarden.
-- caveman, with a wrapper that runs the agent through it: `/usr/bin/claude-custom` on personal hosts, `/usr/bin/opencode-custom` on work hosts (`roles/caveman`).
+- The packages in `inventory/group_vars/linux.yml`: system tools, Docker, Rex, kanata, T3 Code, Brave, Zed and Bitwarden.
+- Determinate Nix, which Home Manager needs (`roles/nix`).
 - The system configuration in `roles/ubuntu`: login shell, groups, SSH keys, key-only SSH, Docker, udev rules, kanata and the Rex server.
 
 The personal profile also gets:
 
-- The packages in `inventory/group_vars/personal.yml`: Claude Code, gh, uv, Tailscale, Syncthing, Steam, the NVIDIA container toolkit, audio tools, GIMP, Inkscape, qBittorrent, FileZilla, Signal, Legcord and FreeCAD.
+- The packages in `inventory/group_vars/personal.yml`: Tailscale, Syncthing, Steam, the NVIDIA container toolkit, audio tools, GIMP, Inkscape, qBittorrent, FileZilla, Signal, Legcord and FreeCAD.
 - The roles `personal` (Tailscale login, `/Games` mount), `syncthing`, `audio`, `nvidia`, `svp`, `freecad_mcp` and `secrets`.
 
-The work profile also gets:
-
-- OpenCode (`opencode-ai` from npm), for the in-house models. T3 Code can drive it. Work hosts do not get Claude Code.
-
-When you apply the dotfiles, chezmoi connects rtk and codegraph to the agents on the host: Claude Code on personal hosts, OpenCode on work hosts.
+The work profile gets nothing more here. The Home Manager profiles with the same names select the coding agent: Claude Code on personal hosts, OpenCode on work hosts.
 
 On a personal host older than Ubuntu 26.04, the `personal` role stops the run. On 24.04, WirePlumber 0.4 ignores the audio configuration without an error.
 
-To add a package to one profile only, add it to a `profile_*` list in `personal.yml` or `work.yml`: `profile_apt_packages`, `profile_apt_repositories`, `profile_flatpak_packages`, `profile_npm_packages` or `profile_upstream_installers`.
+To add a package to one profile only, add it to a `profile_*` list in `personal.yml` or `work.yml`: `profile_apt_packages`, `profile_apt_repositories` or `profile_flatpak_packages`.
 
 ## Prepare the macbook
 
@@ -71,23 +67,12 @@ Steps 1 to 4 are on the new host. Steps 5 to 9 are on the macbook, unless the st
    - msi: `just msi <LAN IP>`
    - Any other host: `just linux <host name>`
 
-   The first run takes a long time, because cargo builds stylua and shellharden from source.
-
    Warning: after this run, the host accepts SSH keys only, and password login over SSH is off. On a personal host, the playbook also replaces the other keys in `~/.ssh/authorized_keys` with yours. A work host keeps its other keys.
 
 9. Reboot the host. The new groups (docker, uinput) and the msi kernel module blacklist need a reboot.
-10. On the host, clone this repository and apply the dotfiles:
-
-    ```sh
-    git clone https://github.com/VolodiaPG/nixos-configs.git ~/Documents/nixos-configs
-    ~/.local/bin/chezmoi init --apply --source ~/Documents/nixos-configs/chezmoi
-    ```
-
-    chezmoi asks for your name, user name, email and SSH signing key. Press Enter to keep the personal values. On a work host, type your work email and work signing key.
-
+10. On the host, clone this repository and activate the Home Manager configuration. The steps are in ["Install a host"](../README.md#install-a-host).
 11. On a personal host, copy the Comic Code font files into `~/.local/share/fonts`. Comic Code is a paid font, so it is not in this repository.
 12. Log out and log in again. The Flatpak apps then show in the GNOME app grid.
-13. Sign in to the coding agent. On a personal host, run `claude` once. On a work host, set up OpenCode for the in-house models (`opencode auth login`, or its configuration file). Then select the agent in T3 Code.
 
 After the first run, msi is on the tailnet, so later runs use `just msi` with no IP address.
 
@@ -100,20 +85,9 @@ Ubuntu installs security updates by itself (unattended-upgrades). To update ever
 ```sh
 sudo apt update && sudo apt full-upgrade
 flatpak update
-sudo npm update -g
-cargo-1.91 install --locked stylua shellharden
-~/.local/bin/chezmoi upgrade
 ```
 
-If Nix is on (`nix_enabled`), also run `nix profile upgrade --all`.
-
-`sudo npm update -g` also updates OpenCode on work hosts. On personal hosts, Claude Code updates itself, and `uv self update` updates uv.
-
-starship, rtk and codegraph do not update themselves. To update them, run their install script again. The URLs are in `pkgs_upstream_installers` in `roles/pkgs/defaults/main.yml`. For starship, run:
-
-```sh
-curl -fsSL https://starship.rs/install.sh | BIN_DIR=~/.local/bin FORCE=1 sh
-```
+The programs from Home Manager update with the flake. See ["Everyday commands"](../README.md#everyday-commands).
 
 ### Configuration changes
 
@@ -121,26 +95,24 @@ If you change this repository, apply the change:
 
 1. Commit and push the change.
 2. On the macbook, run the playbook again: `just msi`, or `just linux <host name>`. The playbook is safe to run again. It only changes what differs.
-3. On the host, update the dotfiles: `~/.local/bin/chezmoi update`.
 
 ### Pinned versions
 
 These entries name a fixed version, so `apt upgrade` does not update them. To upgrade one, change the version in the file, then run the playbook again:
 
-- The Kubernetes minor version in the `kubernetes` repository URL (`linux.yml`).
-- The `.deb` URLs in `apt_debs` (`linux.yml`): T3 Code and k9s.
-- The versions and URLs in `github_binaries` (`linux.yml`): kanata and lazygit. A new kanata version runs after the next reboot.
+- The `.deb` URLs in `apt_debs` (`linux.yml`): T3 Code.
+- The version and URL in `github_binaries` (`linux.yml`): kanata. A new kanata version runs after the next reboot.
 - `svp_archives` in `roles/svp/defaults/main.yml` (personal hosts).
 
 ### Ubuntu release upgrade
 
 A work host can go from 24.04 to 26.04. A personal host must stay on 26.04 or later.
 
-1. On the host, run `sudo do-release-upgrade`. It turns off the vendor apt repositories (Rex, Kubernetes, Helm, and Tailscale and NVIDIA on personal hosts).
+1. On the host, run `sudo do-release-upgrade`. It turns off the vendor apt repositories (Rex, and Tailscale and NVIDIA on personal hosts).
 2. Reboot the host.
 3. On the macbook, run the playbook again. It turns the vendor repositories back on and selects the new release where the repository needs it (Tailscale).
 4. On the host, run `sudo apt update && sudo apt full-upgrade`.
 
 ## Nix
 
-`nix_enabled` in `inventory/group_vars/all/main.yml` controls Determinate Nix and `nix_profile_packages`. On Linux, Nix only installs devenv, nixd and nixfmt. Every other tool comes from apt, a GitHub release, npm, cargo, an install script or Flatpak.
+`nix_enabled` in `inventory/group_vars/all/main.yml` controls Determinate Nix. Home Manager needs it.

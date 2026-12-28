@@ -1,29 +1,13 @@
 ---
-# pkgs: installs the package lists from inventory/group_vars.
-#
-# Ubuntu: apt (archive, vendor repos, .deb files), GitHub releases, npm
-# and cargo, then Flatpak.
-# macOS: roles/homebrew owns everything Homebrew packages. This role only
-# adds the Nix-native tools and the upstream installers.
+# pkgs: installs the Ubuntu package lists from inventory/group_vars: apt
+# (archive, vendor repositories, .deb files), GitHub releases, then Flatpak.
+# On macOS, roles/homebrew does this.
 
-- name: pkgs | Ubuntu
-  when: ansible_system == 'Linux'
-  block:
-    - name: pkgs | apt
-      ansible.builtin.include_tasks: apt.yml
+- name: pkgs | apt
+  ansible.builtin.include_tasks: apt.yml
 
-    - name: pkgs | GitHub releases
-      ansible.builtin.include_tasks: github.yml
+- name: pkgs | GitHub releases
+  ansible.builtin.include_tasks: github.yml
 
-    - name: pkgs | npm and cargo
-      ansible.builtin.include_tasks: lang.yml
-
-    - name: pkgs | flatpak
-      ansible.builtin.include_tasks: flatpak.yml
-
-- name: pkgs | nix-profile packages
-  ansible.builtin.include_tasks: nix.yml
-  when: nix_enabled
-
-- name: pkgs | upstream installers
-  ansible.builtin.include_tasks: upstream.yml
+- name: pkgs | flatpak
+  ansible.builtin.include_tasks: flatpak.yml

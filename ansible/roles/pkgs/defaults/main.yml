@@ -1,57 +1,12 @@
 ---
 # Defaults for the pkgs role. The package lists live in
-# inventory/group_vars/ (linux.yml, personal.yml, work.yml, darwin.yml).
+# inventory/group_vars/ (linux.yml, personal.yml, work.yml).
 
 # A Linux host gets the shared lists from linux.yml plus the profile_*
 # lists of its profile group (personal.yml or work.yml).
 profile_apt_repositories: []
 profile_apt_packages: []
 profile_flatpak_packages: []
-profile_npm_packages: []
-profile_upstream_installers: []
 pkgs_apt_repositories: "{{ apt_repositories + profile_apt_repositories }}"
 pkgs_apt_packages: "{{ apt_packages + profile_apt_packages }}"
 pkgs_flatpak_packages: "{{ flatpak_packages + profile_flatpak_packages }}"
-
-# The Determinate installer's system-wide nix. Must match roles/nix's
-# nix_marker_bin, which is the path that role installs.
-pkgs_nix_bin: /nix/var/nix/profiles/default/bin/nix
-
-# Upstream installers known to roles/pkgs (tasks/upstream.yml). All of them
-# install under $HOME and do not prompt.
-pkgs_upstream_installers:
-  # Installs into ./.local/bin. tasks/upstream.yml runs from $HOME.
-  chezmoi:
-    url: https://get.chezmoi.io/lb
-    shell: sh
-    creates: "{{ home_dir }}/.local/bin/chezmoi"
-  # BIN_DIR must exist. The chezmoi installer, earlier in the list,
-  # creates ~/.local/bin.
-  starship:
-    url: https://starship.rs/install.sh
-    shell: sh
-    creates: "{{ home_dir }}/.local/bin/starship"
-    env:
-      BIN_DIR: "{{ home_dir }}/.local/bin"
-      FORCE: "1"
-  claude-code:
-    url: https://claude.ai/install.sh
-    shell: bash
-    creates: "{{ home_dir }}/.local/share/claude/versions"
-  codegraph:
-    url: https://raw.githubusercontent.com/colbymchenry/codegraph/main/install.sh
-    shell: sh
-    creates: "{{ home_dir }}/.codegraph/current"
-  # Installs uv and uvx into ~/.local/bin.
-  uv:
-    url: https://astral.sh/uv/install.sh
-    shell: sh
-    creates: "{{ home_dir }}/.local/bin/uv"
-    env:
-      UV_NO_MODIFY_PATH: "1"
-  rtk:
-    url: https://raw.githubusercontent.com/rtk-ai/rtk/refs/heads/master/install.sh
-    shell: sh
-    creates: "{{ home_dir }}/.local/bin/rtk"
-    env:
-      RTK_TELEMETRY_DISABLED: "1"

@@ -1,7 +1,5 @@
 ---
-# roles/nix — Determinate Nix, retained only as a package manager for
-# devenv/direnv/.envrc projects. See PLAN.MD Task 3.4 and "PHASE 2 — what
-# it leaves behind", item 4.
+# roles/nix — Determinate Nix, which Home Manager needs.
 #
 # Safety: on macOS, nix-darwin is STILL the Nix installer/manager until
 # PLAN.MD task 6.1 removes it. Running the Determinate installer while
@@ -150,28 +148,3 @@
           60/hour rate limit until the vault is populated (see
           docs/migration/vault-setup.md).
       when: nix_access_tokens | length == 0
-
-    # nix-direnv half of PHASE-2 item 4: make sure a real nix-direnv exists
-    # again in the managed user's Nix profile. The other half — repointing
-    # direnv's global direnvrc away from the broken, hardcoded-store-path
-    # ~/.config/direnv/lib/hm-nix-direnv.sh at ~/.nix-profile/share/nix-direnv/direnvrc
-    # — is chezmoi's: chezmoi/dot_config/direnv/lib/nix-direnv.sh sources
-    # what this installs.
-    - name: Check whether nix-direnv is already in {{ username }}'s Nix profile
-      # Absolute path: become's environment does not source nix-daemon.sh,
-      # so a bare `nix` is not on PATH there on either platform.
-      ansible.builtin.command: "{{ nix_marker_bin }} profile list"
-      become: true
-      become_user: "{{ username }}"
-      register: nix_profile_list
-      changed_when: false
-      failed_when: false
-      when: nix_install_nix_direnv | default(true)
-
-    - name: Install nix-direnv into {{ username }}'s Nix profile
-      ansible.builtin.command: "{{ nix_marker_bin }} profile add {{ nix_direnv_package }}"
-      become: true
-      become_user: "{{ username }}"
-      when: >-
-        (nix_install_nix_direnv | default(true))
-        and 'nix-direnv' not in (nix_profile_list.stdout | default(''))
