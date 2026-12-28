@@ -48,6 +48,11 @@ in
       "file://${pkgs.rtk.src}/hooks/opencode/rtk.ts"
       # This one adds the rules of the active caveman mode to each request.
       "file://${caveman}/src/plugins/opencode"
+      # This one checks the wording of Markdown files and of replies.
+      [
+        "file://${./opencode-simple-english.js}"
+        { script = "${simple-english}/src/hooks/lint_hook.py"; }
+      ]
     ];
 
     mcp.codegraph = {
