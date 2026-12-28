@@ -4,7 +4,7 @@ Operational notes: one-off fixes and procedures that are deliberately *not*
 encoded in the configuration, because they are manual recovery steps or
 host-state repairs.
 
-## macOS / nix-darwin
+## macOS
 
 Nix store ownership after a Determinate reinstall:
 
@@ -19,13 +19,6 @@ sudo launchctl kickstart -k system/systems.determinate.nix-daemon
 # or, the long way:
 sudo launchctl unload /Library/LaunchDaemons/systems.determinate.nix-daemon.plist
 sudo launchctl load   /Library/LaunchDaemons/systems.determinate.nix-daemon.plist
-```
-
-Mount a btrfs root by label (rescue):
-
-```sh
-mount -o subvol=,ssd,compress-force=zstd:2,noatime,discard=async,space_cache=v2,autodefrag \
-  /dev/disk/by-label/root /mnt
 ```
 
 ### Determinate: file descriptor limit
@@ -44,13 +37,9 @@ nix build -v --system x86_64-linux --impure --expr \
   && cat result
 ```
 
-### Uninstalling
-
-Uninstall nix-darwin first, then Nix itself.
-
 ### Desktop responsiveness defaults
 
-Not managed by nix-darwin (they are per-user `defaults`):
+Per-user `defaults`:
 
 ```sh
 # Remove the delay before the Dock begins to appear
@@ -65,13 +54,13 @@ defaults write NSGlobalDomain KeyRepeat -int 1
 defaults write NSGlobalDomain InitialKeyRepeat -int 10
 ```
 
-## transcrypt
+## home-server
 
-Patch transcrypt to silence the OpenSSL pbkdf2 warning spill:
+Mount a btrfs root by label (rescue):
 
 ```sh
-curl https://github.com/elasticdog/transcrypt/compare/suppress-openssl-pbkdf2-warnings.patch \
-  | patch -p1 .git/crypt/transcrypt
+mount -o subvol=,ssd,compress-force=zstd:2,noatime,discard=async,space_cache=v2,autodefrag \
+  /dev/disk/by-label/root /mnt
 ```
 
 ## BambuStudio
@@ -102,20 +91,7 @@ configure the printer in the slicer.
      | gzip > fixed.sql.gz
    ```
 
-3. Restore it. Either upload `fixed.sql.gz` through the web UI (works now that
-   immich is superuser), or do it by hand on a NixOS host:
-
-   ```sh
-   sudo systemctl stop immich-server
-   sudo -u postgres dropdb --if-exists immich
-   sudo -u postgres createdb -O immich immich
-   gunzip -c fixed.sql.gz | sudo -u postgres psql -d immich -v ON_ERROR_STOP=on -q
-   # hand ownership to the role the server connects as:
-   sudo -u postgres psql -d immich -c 'REASSIGN OWNED BY postgres TO immich;'
-   sudo systemctl start immich-server
-   ```
-
-   On the k3s deployment (see `kubernetes/immich/`):
+3. Restore it on the k3s deployment (see `kubernetes/immich/`):
 
    ```sh
    gunzip -c ~/Documents/fixed.sql.gz \
