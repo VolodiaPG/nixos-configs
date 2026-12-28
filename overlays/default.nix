@@ -7,6 +7,7 @@ in
 {
   # The coding agents: newer than in the stable release.
   inherit (pkgs-unstable)
+    sofka
     claude-code
     opencode
     rtk

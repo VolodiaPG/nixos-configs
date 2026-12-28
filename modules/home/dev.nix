@@ -12,7 +12,7 @@
   config = lib.mkIf config.my.dev.enable {
     home.packages = [
       # Kubernetes
-      pkgs.k9s
+      pkgs.sofka
       pkgs.kubectl
       pkgs.kubernetes-helm
 
