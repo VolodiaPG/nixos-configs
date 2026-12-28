@@ -82,7 +82,10 @@ To add a module, create `modules/home/<name>.nix` with a `my.<name>.enable` opti
 
 Home Manager links each file to `dotfiles/` in the checkout of this repository, not to a copy. So you can edit a file on either side: the change applies immediately and shows in `git diff`. You only need `just home <host>` again when you add a file or change a `.nix` file.
 
-There is one exception. `~/.ssh/config` is a copy, because ssh refuses a file that the group can write.
+There are two exceptions, which are copies. After you edit one of them in `dotfiles/`, run `just home <host>` again:
+
+- `~/.ssh/config`, because ssh refuses a file that the group can write.
+- `~/.config/karabiner/karabiner.json`, because macOS does not let Karabiner read `~/Documents`. If you change something in the Karabiner window, copy this file to `dotfiles/config/karabiner/` before the next switch. If you do not, the switch puts the old settings back and renames your file to `karabiner.json.backup`.
 
 The checkout must be in `~/Documents/nixos-configs`. If it is in another place, set `my.checkout` in the host file.
 

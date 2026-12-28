@@ -1,15 +1,11 @@
-{
-  config,
-  lib,
-  link,
-  ...
-}:
+{ config, lib, ... }:
 {
   options.my.karabiner.enable = lib.mkEnableOption "the Karabiner-Elements configuration (macOS)";
 
-  # The whole directory: Karabiner replaces karabiner.json when it saves, which
-  # would remove a symlink to the file alone.
+  # A copy in the Nix store, not a symlink to the checkout: the part of Karabiner
+  # that reads the keyboard runs as root, and macOS does not let it read
+  # ~/Documents.
   config = lib.mkIf config.my.karabiner.enable {
-    xdg.configFile."karabiner".source = link "config/karabiner";
+    xdg.configFile."karabiner/karabiner.json".source = ../../dotfiles/config/karabiner/karabiner.json;
   };
 }
