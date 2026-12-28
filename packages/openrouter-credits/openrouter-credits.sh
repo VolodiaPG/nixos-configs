@@ -1,7 +1,25 @@
 #!/usr/bin/env bash
+# Prints remaining OpenRouter credits, cached for REFRESH_INTERVAL seconds
+# (shortened to 10s right after a change is observed) to stay cheap when
+# called from a shell prompt/statusline on every render.
+#
+# Ported from packages/openrouter-credits (PLAN.MD task 4.1). Nix wrapped
+# this with `bash` + `coreutils` + `jq`; `curl` was pulled in transitively
+# via the wrapper's PATH. Resolve all of them from PATH instead — `date +%s`
+# is POSIX and behaves the same under GNU and BSD date, so no divergence
+# there.
 
-if [[ -z "$OPENROUTER_API_KEY" ]]; then
-  echo "Openrouter API key found, please put it in OPENROUTER_API_KEY environment variable" >&2
+set -euo pipefail
+
+for tool in curl jq date; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "openrouter-credits: missing required tool '$tool' on PATH" >&2
+    exit 127
+  fi
+done
+
+if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
+  echo "Openrouter API key not found, please put it in OPENROUTER_API_KEY environment variable" >&2
   exit 1
 fi
 
@@ -10,6 +28,10 @@ NOW=$(date +%s)
 
 # Default: refresh every 60 seconds
 REFRESH_INTERVAL=60
+
+LAST_UPDATE=""
+LAST_CREDITS=""
+LAST_CHANGED=""
 
 # Read cache if it exists
 if [[ -f "$CACHE_FILE" ]]; then
@@ -30,8 +52,10 @@ if [[ -f "$CACHE_FILE" ]]; then
   fi
 fi
 
-# Time to fetch fresh data
-credits=$(curl -s -m 5 https://openrouter.ai/api/v1/credits -H "Authorization: Bearer $OPENROUTER_API_KEY" 2>/dev/null | jq '.data.total_credits - .data.total_usage' 2>/dev/null)
+# Time to fetch fresh data. `|| true`: under `set -eo pipefail` a curl/jq
+# failure here must fall through to the "no valid credits" branch below
+# (which serves the cache or errors cleanly) instead of killing the script.
+credits=$(curl -s -m 5 https://openrouter.ai/api/v1/credits -H "Authorization: Bearer $OPENROUTER_API_KEY" 2>/dev/null | jq '.data.total_credits - .data.total_usage' 2>/dev/null) || true
 
 # Validate we got a number
 if [[ -z "$credits" ]] || [[ "$credits" == "null" ]]; then

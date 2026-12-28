@@ -1,5 +1,5 @@
 {
-  description = "NixOS, nix-darwin, and Home Manager configurations";
+  description = "Home Manager profiles, portable wrapped programs, and the home-server NixOS host";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/*";
@@ -10,11 +10,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nix-darwin = {
-      url = "https://flakehub.com/f/nix-darwin/nix-darwin/*";
+    # Programs wrapped together with their configuration. See wrappers/.
+    nix-wrapper-modules = {
+      url = "github:nix-community/nix-wrapper-modules";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # --- home-server and the installer ISO only ---------------------------
     agenix = {
       url = "https://flakehub.com/f/ryantm/agenix/*";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -39,49 +41,23 @@
       url = "https://flakehub.com/f/nixos/nixos-hardware/*";
     };
 
-    catppuccin = {
-      url = "github:catppuccin/nix/main";
-    };
-
-    nix-index-database = {
-      url = "github:Mic92/nix-index-database/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nixarr = {
-      url = "github:rasmus-kirk/nixarr/main";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    nix-homebrew.url = "github:zhaofengli/nix-homebrew/main";
-
     # ponytail: own nixpkgs (nixos-unstable-small) — do NOT follow, preserves lantian binary cache hits
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/master";
-
-    git-hooks = {
-      url = "github:cachix/git-hooks.nix/master";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
-    };
 
     deploy-rs.url = "github:serokell/deploy-rs/master";
 
     # ponytail: Determinate nix — own nixpkgs (no follow) preserves FlakeHub cache hits
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
 
-    # flake=false raw sources
-    high-tide = {
-      url = "github:Nokse22/high-tide/master";
-      flake = false;
-    };
-
     mosh = {
       url = "github:jdrouhard/mosh/patched";
       flake = false;
     };
 
-    noctalia-greeter = {
-      url = "github:noctalia-dev/noctalia-greeter";
-      inputs.nixpkgs.follows = "nixpkgs";
+    # --- development ------------------------------------------------------
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix/master";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
 
@@ -125,81 +101,65 @@
       # ---------------------------------------------------------------------
       # Machine inventory
       # ---------------------------------------------------------------------
-      # The single place a machine is declared. Everything else about a host
-      # lives in configurations/<class>/<name>/default.nix.
-      #
-      #   system : the platform it is built for.
-      #   cuda   : build against the CUDA-enabled nixpkgs variant (see below).
-      #   modules: extra modules injected from the flake (rarely needed).
+      # The single place a machine is declared.
 
+      # Home Manager only: the operating system is not managed by Nix.
+      # Each host is configurations/home/<name>.nix.
+      homeHosts = {
+        msi.system = "x86_64-linux";
+        work.system = "x86_64-linux";
+        macbook.system = "aarch64-darwin";
+      };
+
+      # Full NixOS. Each host is configurations/nixos/<name>/default.nix.
       nixosHosts = {
-        msi = {
-          system = "x86_64-linux";
-          cuda = true;
-        };
         home-server.system = "x86_64-linux";
         installer.system = "x86_64-linux";
       };
 
-      darwinHosts = {
-        "Volodias-MacBook-Pro".system = "aarch64-darwin";
-      };
-
-      # Systems we publish per-system outputs (packages, devShells, checks) for:
-      # exactly the ones some machine is built for.
-      systems = lib.unique (lib.mapAttrsToList (_: host: host.system) (nixosHosts // darwinHosts));
+      # Systems we publish per-system outputs (packages, devShells, checks) for.
+      # aarch64-linux has no host here. It is for `nix run` on other computers.
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
       forAllSystems = lib.genAttrs systems;
 
       # ---------------------------------------------------------------------
       # nixpkgs instances
       # ---------------------------------------------------------------------
-      # Shared with the NixOS/darwin modules so that `nixpkgs.config` and the
+      # Shared with the NixOS modules so that `nixpkgs.config` and the
       # hand-built instances below cannot drift apart.
-      nixpkgsConfig = import ./lib/nixpkgs-config.nix { inherit lib; };
-
-      # CUDA is a *variant* of nixpkgs rather than a platform: flipping it
-      # rebuilds a large part of the tree, so each (system, variant) pair gets
-      # its own instance. They are memoised here so that N hosts on the same
-      # pair share one nixpkgs evaluation instead of importing it N times.
-      cudaVariants = [
-        "cuda"
-        "no-cuda"
-      ];
+      nixpkgsConfig = import ./lib/nixpkgs-config.nix;
 
       pkgsUnstableBySystem = forAllSystems (
         system:
-        lib.genAttrs cudaVariants (
-          variant:
-          import nixpkgs-unstable {
-            inherit system;
-            config = nixpkgsConfig // {
-              cudaSupport = variant == "cuda";
-            };
-          }
-        )
+        import nixpkgs-unstable {
+          inherit system;
+          config = nixpkgsConfig;
+        }
       );
-
-      pkgsUnstableFor =
-        system: cuda: pkgsUnstableBySystem.${system}.${if cuda then "cuda" else "no-cuda"};
 
       # The repo's own overlay: in-repo packages (packages/), plus selected
       # attributes pulled forward from nixpkgs-unstable. See overlays/default.nix.
       mkOverlay =
-        system: cuda:
+        system:
         import ./overlays/default.nix {
           inherit flake;
-          pkgs-unstable = pkgsUnstableFor system cuda;
+          pkgs-unstable = pkgsUnstableBySystem.${system};
         };
 
-      # Stable nixpkgs with the repo overlay applied, used for the `packages`
-      # output and as the darwin `pkgs`.
-      pkgsFor =
+      # Stable nixpkgs with the repo overlay applied, used by Home Manager and
+      # by the `packages` output.
+      pkgsBySystem = forAllSystems (
         system:
         import nixpkgs {
           inherit system;
           config = nixpkgsConfig;
-          overlays = [ (mkOverlay system false) ];
-        };
+          overlays = [ (mkOverlay system) ];
+        }
+      );
 
       # ---------------------------------------------------------------------
       # The `flake` argument every module in this repo receives
@@ -218,48 +178,33 @@
       # ---------------------------------------------------------------------
       # Builders
       # ---------------------------------------------------------------------
-      # Both pass the same three specialArgs to every module:
-      #   flake         : the attrset above (inputs, self, config.me);
-      #   pkgs-unstable : nixpkgs-unstable for this host's (system, cuda) pair;
-      #   overlay       : the repo overlay, applied by common-overlays.nix.
+      mkHome =
+        name:
+        { system }:
+        inputs.home-manager.lib.homeManagerConfiguration {
+          pkgs = pkgsBySystem.${system};
+          extraSpecialArgs = { inherit flake; };
+          modules = [
+            self.homeModules.default
+            ./configurations/home/${name}.nix
+          ];
+        };
 
+      #   flake         : the attrset above (inputs, self, config.me);
+      #   pkgs-unstable : nixpkgs-unstable for this host's system;
+      #   overlay       : the repo overlay, applied by common-overlays.nix.
       mkNixos =
         name:
-        {
-          system,
-          cuda ? false,
-          modules ? [ ],
-        }:
+        { system }:
         lib.nixosSystem {
           modules = [
             ./configurations/nixos/${name}/default.nix
             { nixpkgs.hostPlatform = lib.mkDefault system; }
-          ]
-          ++ modules;
+          ];
           specialArgs = {
             inherit flake;
-            pkgs-unstable = pkgsUnstableFor system cuda;
-            overlay = mkOverlay system cuda;
-          };
-        };
-
-      mkDarwin =
-        name:
-        {
-          system,
-          modules ? [ ],
-        }:
-        inputs.nix-darwin.lib.darwinSystem {
-          inherit system;
-          pkgs = pkgsFor system;
-          modules = [
-            ./configurations/darwin/${name}/default.nix
-          ]
-          ++ modules;
-          specialArgs = {
-            inherit flake;
-            pkgs-unstable = pkgsUnstableFor system false;
-            overlay = mkOverlay system false;
+            pkgs-unstable = pkgsUnstableBySystem.${system};
+            overlay = mkOverlay system;
           };
         };
 
@@ -276,10 +221,10 @@
         shellcheck = {
           enable = true;
           # shellcheck has no zsh support (upstream declines it), so it lints
-          # the ~/.config/zsh fragments as sh and reports false positives:
-          # SC2148 for files that are sourced, never executed, and SC2034 for
-          # variables zsh itself consumes (SAVEHIST, HISTORY_IGNORE).
-          excludes = [ "^chezmoi/dot_config/zsh/" ];
+          # the zsh fragments as sh and reports false positives: SC2148 for
+          # files that are sourced, never executed, and SC2034 for variables
+          # zsh itself consumes (SAVEHIST, HISTORY_IGNORE).
+          excludes = [ "^dotfiles/config/zsh/" ];
         };
         luacheck.enable = true;
         stylua.enable = true;
@@ -313,58 +258,65 @@
     in
     {
       # --- Module sets ------------------------------------------------------
-      nixosModules = {
-        default = ./modules/nixos/default.nix;
-        # Home Manager wiring; imported by the hosts that have a user.
-        home-manager = ./modules/nixos/home-manager.nix;
-      };
-      darwinModules = {
-        default = ./modules/darwin/default.nix;
-        home-manager = ./modules/darwin/home-manager.nix;
-      };
-      homeModules.default = ./modules/home/default.nix;
+      homeModules.default = ./modules/home;
+      nixosModules.default = ./modules/nixos/default.nix;
 
       # --- Machines ---------------------------------------------------------
+      homeConfigurations = lib.mapAttrs mkHome homeHosts;
       nixosConfigurations = lib.mapAttrs mkNixos nixosHosts;
-      darwinConfigurations = lib.mapAttrs mkDarwin darwinHosts;
 
-      # A host's individual packages (systemPackages ++ home packages), flat
-      # per package rather than the whole system closure. Consumed by
-      # `nix-fast-build` in the `ci` justfile recipe: one job per package
-      # means it can skip/push per package instead of all-or-nothing on the
-      # toplevel activation derivation (which also drags in boot/initrd/
-      # activation-script derivations that are never worth caching).
-      ciPackages = lib.mapAttrs (
-        name: _:
+      # A host's individual packages, flat per package rather than the whole
+      # closure. Consumed by `nix-fast-build` in the `ci` justfile recipe: one
+      # job per package means it can skip/push per package instead of
+      # all-or-nothing on the toplevel activation derivation (which on NixOS
+      # also drags in boot/initrd/activation-script derivations that are never
+      # worth caching).
+      ciPackages =
         let
-          cfg = self.nixosConfigurations.${name}.config;
-          hostPkgs =
-            cfg.environment.systemPackages
-            ++ (cfg.home-manager.users.${flake.config.me.username}.home.packages or [ ]);
+          flat =
+            pkgs: lib.listToAttrs (lib.imap0 (i: pkg: lib.nameValuePair "${toString i}-${pkg.name}" pkg) pkgs);
         in
-        lib.listToAttrs (lib.imap0 (i: pkg: lib.nameValuePair "${toString i}-${pkg.name}" pkg) hostPkgs)
-      ) nixosHosts;
+        lib.mapAttrs (_: home: flat home.config.home.packages) self.homeConfigurations
+        // lib.mapAttrs (
+          _:
+          { config, ... }:
+          flat (
+            config.environment.systemPackages
+            ++ (config.home-manager.users.${flake.config.me.username}.home.packages or [ ])
+          )
+        ) self.nixosConfigurations;
 
-      # --- In-repo packages -------------------------------------------------
-      # Exposed so `nix run .#xinstall` works (the installer ISO relies on it,
-      # see configurations/nixos/installer/default.nix) and so CI can build them.
+      # --- Packages ---------------------------------------------------------
+      # The wrapped programs (wrappers/) carry their configuration, so they work
+      # on any computer that has Nix: `nix run github:volodiapg/nixos-configs#nvim`.
+      # The default is the complete terminal.
+      # The in-repo packages (packages/) are here so that `nix run .#xinstall`
+      # works (the installer ISO relies on it) and so that CI can build them.
       packages = forAllSystems (
         system:
         let
-          pkgs = pkgsFor system;
+          pkgs = pkgsBySystem.${system};
+          wrapped = lib.mapAttrs (
+            _: module:
+            inputs.nix-wrapper-modules.lib.evalPackage [
+              module
+              { inherit pkgs; }
+            ]
+          ) (import ./wrappers);
         in
-        # Not every in-repo package can be built everywhere — mpv-rife pulls in
-        # Linux-only vapoursynth plugins. Drop the ones that do not even
-        # evaluate on this system so `nix flake show`/`check` stay green.
-        lib.filterAttrs (_: pkg: (builtins.tryEval (builtins.seq pkg.drvPath true)).success) (
-          import ./packages/default.nix { inherit pkgs; }
-        )
+        import ./packages/default.nix { inherit pkgs; }
+        // wrapped
+        // {
+          default = wrapped.zsh;
+          # For the first switch on a new host, before the command is installed.
+          inherit (inputs.home-manager.packages.${system}) home-manager;
+        }
       );
 
       # `nix fmt` — same formatter the nixfmt pre-commit hook uses.
-      formatter = forAllSystems (system: pkgsUnstableBySystem.${system}.no-cuda.nixfmt-tree);
+      formatter = forAllSystems (system: pkgsUnstableBySystem.${system}.nixfmt-tree);
 
-      # `nix flake check` — runs the hooks and evaluates every configuration.
+      # `nix flake check` — runs the hooks and evaluates the NixOS hosts.
       checks = forAllSystems (system: {
         pre-commit = preCommitCheck.${system};
       });
@@ -403,7 +355,7 @@
       devShells = forAllSystems (
         system:
         let
-          pkgs = pkgsUnstableBySystem.${system}.no-cuda;
+          pkgs = pkgsUnstableBySystem.${system};
           check = preCommitShell.${system};
         in
         {

@@ -10,7 +10,7 @@ in
     ./configuration.nix
     ./hardware-configuration.nix
     ./disk.nix
-    ./home.nix
+    ./home
     (self + "/secrets/nixos.nix")
     inputs.agenix.nixosModules.default
     self.nixosModules.default

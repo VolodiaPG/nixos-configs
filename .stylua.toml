@@ -1,9 +1,4 @@
-# Repo-wide Lua style, used by the stylua pre-commit hook.
-#
-# Mirrors chezmoi/dot_config/nvim/dot_stylua.toml, which chezmoi deploys to
-# ~/.config/nvim/.stylua.toml. Without this file the hook formatted with stylua's
-# defaults (tabs, double quotes) while neovim formatted with the deployed config
-# (2 spaces, single quotes), so the two fought over every file they touched.
+# Lua style, for the stylua pre-commit hook and for Neovim's format on save.
 column_width = 160
 line_endings = "Unix"
 indent_type = "Spaces"

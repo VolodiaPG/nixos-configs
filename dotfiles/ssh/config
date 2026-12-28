@@ -1,0 +1,17 @@
+# ssh takes the first value that it finds for each keyword, so a host-specific
+# file in ~/.ssh/config.d wins over this one.
+Include ~/.ssh/config.d/*.conf
+
+Host *
+    AddKeysToAgent yes
+    IdentityFile ~/.ssh/id_ed25519
+    ForwardAgent yes
+    Compression yes
+    IgnoreUnknown UseKeychain
+    UseKeychain yes
+
+Host storagebox
+    Hostname u593939.your-storagebox.de
+    Port 23
+    User u593939
+    IdentityFile ~/.ssh/id_ed25519

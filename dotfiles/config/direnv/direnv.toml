@@ -1,0 +1,4 @@
+# Silent: no log line on every cd.
+[global]
+log_filter = "^$"
+log_format = "-"

@@ -2,53 +2,26 @@
 final: prev:
 let
   inherit (flake) inputs;
-  inherit (inputs) self;
-  packages = import (self + "/packages/default.nix") { pkgs = final; };
-  high-tide = pkgs-unstable.callPackage (self + "/packages/high-tide/default.nix") {
-    src = inputs.high-tide;
-  };
-  # headroom's Python dependencies (litellm, mcp, ast-grep-cli) are only new
-  # enough in unstable, so it and the Claude Code wrapper built on top of it are
-  # taken from that package set rather than from `packages/default.nix`.
-  headroom = pkgs-unstable.callPackage (self + "/packages/headroom/default.nix") { };
-  claude-code-headroom =
-    pkgs-unstable.callPackage (self + "/packages/claude-code-headroom/default.nix")
-      {
-        inherit headroom;
-      };
+  packages = import ../packages/default.nix { pkgs = final; };
 in
 {
   # Pulled forward from nixpkgs-unstable: newer than the pinned stable channel.
   inherit (pkgs-unstable)
-    neovim
-    neovim-remote
-    neovim-unwrapped
-    opencode
     claude-code
-    rtk
     codegraph
-    noctalia
-    hyprland
+    opencode
+    rtk
     tailscale
-    immich
-    immich-machine-learning
-    brave-origin
-    bambu-studio
-    orca-slicer
-    t3code
     ;
 
   # In-repo packages (packages/default.nix), also exposed as flake `packages`.
   inherit (packages)
-    theme-switcher
-    tmux-session-color
+    caveman
     openrouter-credits
+    tmux-session-color
     xinstall
     xmount
-    mpv-rife
     ;
-
-  inherit high-tide headroom claude-code-headroom;
 
   mosh = prev.mosh.overrideAttrs (
     old:

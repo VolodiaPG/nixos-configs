@@ -1,38 +1,24 @@
 # Recipes for building, deploying and debugging this flake.
 # `just --list` shows them with these comments.
 
-_default: boot
+_default:
+    @just --list
 
-# --- Build / activate -------------------------------------------------------
+# --- Home Manager -----------------------------------------------------------
 
-# Build a host without activating it
-build drv="$(hostname)":
-    nh os build . -H {{ drv }}
+# Build and activate a Home Manager host, e.g. `just home msi`
+home host:
+    nix run .#home-manager -- switch --flake .#{{ host }} -b backup
 
-# Build and activate on next boot
-boot drv="$(hostname)":
-    nh os boot . -H {{ drv }}
+# Build a Home Manager host into ./result, without activating it
+home-build host:
+    nom build .#homeConfigurations.{{ host }}.activationPackage
 
-# Build and activate now
-switch drv="$(hostname)":
-    nh os switch . -H {{ drv }}
+# --- NixOS ------------------------------------------------------------------
 
-# Build and show what would change against the running system
-dry-build drv="$(hostname)": (build drv)
-    nvd diff /run/current-system ./result
-
-# What nix would have to build/fetch, without building it
-dry drv="$(hostname)":
-    nom build .#nixosConfigurations.{{ drv }}.config.system.build.toplevel --dry-run
-
-# Build the darwin system and diff it against the running one
-mac-build:
-    nom build .#darwinConfigurations.Volodias-MacBook-Pro.system
-    nvd diff /run/current-system ./result
-
-# Activate the darwin system
-mac-switch:
-    nh darwin switch . -H Volodias-MacBook-Pro
+# Build a NixOS host without activating it
+build host="home-server":
+    nh os build . -H {{ host }}
 
 # Deploy a remote host over SSH (deploy-rs)
 deploy node="home-server" *flags:
@@ -64,42 +50,39 @@ fmt:
 lint:
     prek run --all-files
 
-# Evaluate one host to a .drv — the fastest "did I break it?"
-eval drv="$(hostname)":
-    nix eval --raw .#nixosConfigurations.{{ drv }}.config.system.build.toplevel.drvPath
-
-# Evaluate every host, including the darwin one (cross-platform eval is fine)
+# Evaluate every host, for all systems — the fastest "did I break it?"
 eval-all:
     #!/usr/bin/env bash
     set -uo pipefail
     status=0
-    for host in $(nix eval --raw --apply 'cs: builtins.concatStringsSep " " (builtins.attrNames cs)' .#nixosConfigurations); do
+    names='cs: builtins.concatStringsSep " " (builtins.attrNames cs)'
+    for host in $(nix eval --raw --apply "$names" .#homeConfigurations); do
+        printf '%-14s ' "$host"
+        nix eval --raw ".#homeConfigurations.$host.activationPackage.drvPath" || status=1
+        echo
+    done
+    for host in $(nix eval --raw --apply "$names" .#nixosConfigurations); do
         printf '%-14s ' "$host"
         nix eval --raw ".#nixosConfigurations.$host.config.system.build.toplevel.drvPath" || status=1
         echo
     done
-    for host in $(nix eval --raw --apply 'cs: builtins.concatStringsSep " " (builtins.attrNames cs)' .#darwinConfigurations); do
-        printf '%-14s ' "$host"
-        nix eval --raw ".#darwinConfigurations.$host.config.system.build.toplevel.drvPath" || status=1
-        echo
-    done
     exit $status
 
-# Evaluate a host with a full stack trace
-trace drv="$(hostname)":
+# Evaluate a NixOS host with a full stack trace
+trace drv="home-server":
     nix eval --show-trace --raw .#nixosConfigurations.{{ drv }}.config.system.build.toplevel.drvPath
 
-# Print one evaluated option, e.g. `just option msi my.impermanence.fsType`
+# Print one evaluated option, e.g. `just option home-server my.impermanence.fsType`
 option drv path:
     nix eval --json .#nixosConfigurations.{{ drv }}.config.{{ path }}
 
 # Open a repl with a host's config/options/pkgs in scope
-repl drv="$(hostname)":
+repl drv="home-server":
     nix repl .#nixosConfigurations.{{ drv }}
 
 # Build everything a host installs, so the cache is warm (used by CI).
 # Targets `ciPackages.<host>` (see flake.nix) — the host's packages
-# (systemPackages ++ home packages) as a flat attrset, not the whole system
+# (home packages, and systemPackages on NixOS) as a flat attrset, not the whole system
 # closure, which drags in boot/initrd/activation-script derivations that are
 # never worth caching. nix-fast-build gives each package its own
 # nix-eval-jobs job, so --skip-cached skips (without downloading) anything
@@ -107,7 +90,7 @@ repl drv="$(hostname)":
 # cache, volodiapg's own cachix, ...), and --cachix-cache streams only the
 # packages it actually builds from source straight to volodiapg as they
 # finish — no separate "what did we build" bookkeeping/push step needed.
-ci host="$(hostname)":
+ci host:
     nix-fast-build \
         --nix $(which nix) \
         --nix-build $(which nix-build) \
@@ -134,10 +117,6 @@ secret-new filename:
 
 # --- Maintenance ------------------------------------------------------------
 
-# Update every input, then rebuild this host and redeploy home-server
+# Update every input. Then run `just home <host>` or `just deploy`.
 update:
-    #!/usr/bin/env bash
-    set -euo pipefail
     nix flake update
-    just boot
-    flatpak update

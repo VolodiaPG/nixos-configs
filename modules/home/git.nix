@@ -1,31 +1,20 @@
+# Git itself comes from the operating system, because the first clone of this
+# repository needs it.
 {
   config,
   lib,
-  flake,
+  pkgs,
+  link,
   ...
 }:
-let
-  cfg = config.programs.git;
-  inherit (lib) mkIf;
-in
 {
-  config = mkIf cfg.enable {
-    programs.git = {
-      settings = {
-        user = {
-          inherit (flake.config.me) name email;
-        };
-        rebase.autostash = true;
-        init.defaultBranch = "main";
-        core.editor = "vim";
-        alias.lg = "log --color --graph --pretty=tformat:'%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit";
-        diff.external = "difft";
-      };
-      signing = {
-        format = "ssh";
-        key = "~/.ssh/id_ed25519.pub";
-        signByDefault = true;
-      };
-    };
+  options.my.git.enable = lib.mkEnableOption "the Git configuration and lazygit";
+
+  config = lib.mkIf config.my.git.enable {
+    home.packages = [
+      pkgs.git-crypt
+      pkgs.lazygit
+    ];
+    xdg.configFile."git/config".source = link "config/git/config";
   };
 }

@@ -1,5 +1,4 @@
-# Nix daemon configuration shared by the NixOS hosts and (via
-# modules/darwin/common-nix-settings.nix) the darwin host.
+# Nix daemon configuration of the NixOS hosts.
 #
 # These settings are written to /etc/nix/nix.custom.conf; Determinate Nix owns
 # /etc/nix/nix.conf itself and includes that file.
@@ -74,7 +73,7 @@ in
   options.my.nixSettings.enable = lib.mkEnableOption "shared Nix daemon settings (substituters, cachix push hook, flake registry)";
 
   config = lib.mkIf cfg.enable {
-    nixpkgs.config = import (flake.self + "/lib/nixpkgs-config.nix") { inherit lib; };
+    nixpkgs.config = import (flake.self + "/lib/nixpkgs-config.nix");
 
     nix = {
       enable = true;

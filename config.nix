@@ -4,7 +4,6 @@
     username = "volodia";
     cachixName = "volodiapg";
     homeDirectory = stdenv: if stdenv.isDarwin then "/Users/volodia" else "/home/volodia";
-    chezmoiDirectory = stdenv: "${homeDirectory stdenv}/Documents/nixos-configs";
     tailname = "goblin-alewife.ts.net";
     email = "volodia.parol-guarino@proton.me";
     keys = [
