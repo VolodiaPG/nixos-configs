@@ -1,7 +1,4 @@
 # Nix daemon configuration of the NixOS hosts.
-#
-# These settings are written to /etc/nix/nix.custom.conf; Determinate Nix owns
-# /etc/nix/nix.conf itself and includes that file.
 {
   pkgs,
   lib,
@@ -18,7 +15,7 @@ let
   # Whitelisted rather than derived from `inputs`: registering all ~25 inputs
   # forces flake.outPath evaluation for every one of them on each rebuild.
   registryInputs = {
-    inherit (inputs) nixpkgs nixpkgs-unstable home-manager;
+    inherit (inputs) nixpkgs home-manager;
   };
 
   # post-build-hook: push freshly built paths to cachix, out of band so builds
@@ -78,6 +75,12 @@ in
     nix = {
       enable = true;
       channel.enable = false;
+
+      gc = {
+        automatic = true;
+        dates = "weekly";
+        options = "--delete-older-than 30d";
+      };
 
       # Not expressible in `settings`: `!include` has no structured equivalent.
       extraOptions = ''

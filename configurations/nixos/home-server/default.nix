@@ -14,13 +14,8 @@ in
     (self + "/secrets/nixos.nix")
     inputs.agenix.nixosModules.default
     self.nixosModules.default
-    inputs.nixos-hardware.nixosModules.common-cpu-intel
-    inputs.nixos-hardware.nixosModules.common-cpu-intel-cpu-only
-    inputs.nixos-hardware.nixosModules.common-pc
-    inputs.nixos-hardware.nixosModules.common-pc-ssd
     inputs.srvos.nixosModules.server
     inputs.disko.nixosModules.disko
-    inputs.determinate.nixosModules.default
   ];
 
   # Options defined by this repo (modules/nixos/*.nix).
@@ -33,7 +28,6 @@ in
     kernel = {
       enable = true;
       serverNetworking = true;
-      cachyServer = true;
     };
     # Lid stays closed, panel is blanked by `consoleblank=60`; that makes
     # my.backlightOff (a logind poll every minute, which also force-loads i915)

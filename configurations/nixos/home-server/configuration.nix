@@ -16,6 +16,7 @@
     blacklistedKernelModules = [
       "iTCO_wdt"
     ];
+    initrd.kernelModules = [ "i915" ]; # the screen, from the start of the boot
   };
 
   networking = {
@@ -33,6 +34,7 @@
   # Desktop/laptop plumbing that my.base turns on for the workstations and that
   # a headless server has no use for.
   services = {
+    fstrim.enable = true; # the system disk is an SSD
     fwupd.enable = false; # firmware is flashed by hand, on site
     pcscd.enable = false; # no smartcard reader attached
     power-profiles-daemon.enable = false; # governor is set by hardware-configuration.nix

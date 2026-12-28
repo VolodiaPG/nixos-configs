@@ -188,7 +188,7 @@ in
           eval "$(starship init zsh)"
         fi
 
-        ${lib.optionalString pkgs.stdenv.isDarwin ''export PATH="/opt/homebrew/bin:$PATH"''}
+        ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''export PATH="/opt/homebrew/bin:$PATH"''}
       '';
       shellAliases = {
         ll = "ls -l";

@@ -48,7 +48,7 @@ dotfiles/               the configuration files
 configurations/nixos/   home-server and the installer ISO
 modules/nixos/          NixOS modules for them
 secrets/                agenix secrets for them
-overlays/, packages/    in-repo packages, and packages from nixpkgs-unstable
+overlays/, packages/    in-repo packages, and the coding agents from nixpkgs-unstable
 ansible/                system setup of the Ubuntu and macOS hosts
 kubernetes/             manifests for the k3s workloads
 docs/                   runbook, references and the notes of past migrations
@@ -192,13 +192,15 @@ just home-build msi   # build it, do not activate
 just deploy           # deploy home-server over SSH (deploy-rs)
 just installer        # build the installer ISO
 
-just update           # update every input of the flake
+just update           # update every input of the flake, on the same NixOS release
 just eval-all         # evaluate every host: the fastest "did I break it?"
 just check            # lint hooks, and evaluate the NixOS hosts
 just fmt              # format the Nix files
 ```
 
-Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only Claude Code and rtk, run `nix flake update nixpkgs-agents`. OpenCode stays on version 1, because its plugins here do not work with version 2. To update its caveman and simple-english plugins, run `nix flake update caveman simple-english`. Claude Code downloads its own copy of these two.
+Nix updates Claude Code and OpenCode with everything else, so run `just update` for a new version. To update only Claude Code, OpenCode and rtk, run `nix flake update nixpkgs-unstable`. This does not change home-server. To update the caveman and simple-english plugins of OpenCode, run `nix flake update caveman simple-english`. Claude Code downloads its own copy of these two.
+
+To move to a new NixOS release, change the number in the URLs of `nixpkgs` and `home-manager` in `flake.nix`, both at the same time. Then run `just update` and `just eval-all`.
 
 If a switch breaks something, go back: `home-manager generations` lists the earlier ones, and each has an `activate` script.
 
@@ -208,12 +210,11 @@ New files must be added to Git (at least `git add -N`) before Nix sees them.
 
 Every option that this repository defines is under `my.`. Anything else is an option of NixOS or Home Manager. A few modules have no option of their own and extend a service of NixOS when it is on: `modules/nixos/samba.nix` uses `services.samba.enable`.
 
-Every module receives three extra arguments from `flake.nix`:
+Every module receives two extra arguments from `flake.nix`:
 
 | Argument | What it is |
 | --- | --- |
 | `flake` | `self`, `inputs`, and `config` = [`config.nix`](config.nix) |
-| `pkgs-unstable` | nixpkgs-unstable |
 | `overlay` | the repo overlay, applied by `common-overlays.nix` |
 
 The Home Manager modules of this host are in `configurations/nixos/home-server/home/`. They are separate from `modules/home/`.

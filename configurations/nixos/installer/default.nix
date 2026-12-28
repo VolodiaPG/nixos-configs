@@ -15,9 +15,7 @@ in
     inputs.agenix.nixosModules.default
     self.nixosModules.default
     inputs.disko.nixosModules.disko
-    "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal-new-kernel.nix"
-    inputs.nixos-hardware.nixosModules.common-pc-ssd
-    inputs.determinate.nixosModules.default
+    "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
@@ -98,7 +96,6 @@ in
     "ext4"
     "vfat"
     "xfs"
-    "zfs"
   ];
   # Installer never boots a ZFS root itself; disable the future 26.11 default
   # explicitly to silence the eval warning.

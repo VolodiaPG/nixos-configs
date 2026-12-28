@@ -105,8 +105,6 @@ in
       supportedFilesystems = [ cfg.fsType ];
 
       initrd.systemd = {
-        enable = true;
-
         services.impermanence-btrfs-rolling-root = mkIf (cfg.fsType == "btrfs") {
           description = "Archiving existing BTRFS root subvolume and creating a fresh one";
           unitConfig.DefaultDependencies = false;

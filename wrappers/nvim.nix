@@ -88,7 +88,6 @@
             sql
             ssh_config
             terraform
-            tmux
             toml
             vim
             vimdoc

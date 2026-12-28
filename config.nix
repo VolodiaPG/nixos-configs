@@ -3,7 +3,7 @@
     name = "Volodia P.G.";
     username = "volodia";
     cachixName = "volodiapg";
-    homeDirectory = stdenv: if stdenv.isDarwin then "/Users/volodia" else "/home/volodia";
+    homeDirectory = stdenv: if stdenv.hostPlatform.isDarwin then "/Users/volodia" else "/home/volodia";
     tailname = "goblin-alewife.ts.net";
     email = "volodia.parol-guarino@proton.me";
     keys = [
@@ -14,20 +14,11 @@
       "https://cache.nixos.org?priority=10"
       "https://nix-community.cachix.org?priority=15"
       "https://volodiapg.cachix.org?priority=30"
-      "https://cache.numtide.com?priority=20"
-      "https://cache.nixos-cuda.org?priority=10"
-      "https://attic.xuyh0120.win/lantian"
-      "https://install.determinate.systems"
     ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "volodiapg.cachix.org-1:XcJQeUW+7kWbHEqwzFbwIJ/fLix3mddEYa/kw8XXoRI="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-      "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
-      "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
-      "determinate.systems:2f5mBvfSEjPpdnsbvY+JnsrWvSAUVM+HxFpYr0WXB44="
     ];
     hetzner-user = "u593939";
     bot_email = "bot.volodia@gmail.com";

@@ -96,10 +96,10 @@ in
         ];
       };
 
-      journald.extraConfig = ''
-        SystemMaxUse=200M
-        RuntimeMaxUse=50M
-      '';
+      journald.settings.Journal = {
+        SystemMaxUse = "200M";
+        RuntimeMaxUse = "50M";
+      };
 
       openssh = {
         enable = true;
@@ -125,7 +125,7 @@ in
 
     environment.systemPackages = [
       pkgs.lm_sensors
-      pkgs.fscrypt-experimental
+      pkgs.fscrypt
       pkgs.jq
     ];
 

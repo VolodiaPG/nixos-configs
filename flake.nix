@@ -1,15 +1,15 @@
 {
   description = "Home Manager profiles, portable wrapped programs, and the home-server NixOS host";
 
+  # Change the release of nixpkgs and home-manager together.
   inputs = {
-    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/*";
-    nixpkgs-unstable.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    # Only for the coding agents, which need frequent updates. Separate, so that
-    # an update does not change home-server.
-    nixpkgs-agents.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # Only for the coding agents, which need frequent updates. home-server does
+    # not use it, so `nix flake update nixpkgs-unstable` does not change it.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -31,47 +31,45 @@
     };
 
     # --- home-server and the installer ISO only ---------------------------
+    # Decrypts secrets/, for example the login password and the Tailscale key.
     agenix = {
-      url = "https://flakehub.com/f/ryantm/agenix/*";
+      url = "github:ryantm/agenix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     disko = {
-      url = "https://flakehub.com/f/nix-community/disko/*";
+      url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     impermanence = {
-      url = "https://flakehub.com/f/nix-community/impermanence/*";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/impermanence";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        home-manager.follows = "home-manager";
+      };
     };
 
     srvos = {
-      url = "github:nix-community/srvos/main";
+      url = "github:nix-community/srvos";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixos-hardware = {
-      url = "https://flakehub.com/f/nixos/nixos-hardware/*";
-    };
-
-    # ponytail: own nixpkgs (nixos-unstable-small) — do NOT follow, preserves lantian binary cache hits
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/master";
-
-    deploy-rs.url = "github:serokell/deploy-rs/master";
-
-    # ponytail: Determinate nix — own nixpkgs (no follow) preserves FlakeHub cache hits
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/3";
-
-    mosh = {
-      url = "github:jdrouhard/mosh/patched";
-      flake = false;
+    deploy-rs = {
+      url = "github:serokell/deploy-rs";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-compat.follows = "";
+      };
     };
 
     # --- development ------------------------------------------------------
     git-hooks = {
-      url = "github:cachix/git-hooks.nix/master";
-      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      url = "github:cachix/git-hooks.nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-compat.follows = "";
+      };
     };
   };
 
@@ -84,21 +82,11 @@
       "https://cache.nixos.org?priority=10"
       "https://nix-community.cachix.org?priority=15"
       "https://volodiapg.cachix.org?priority=30"
-      "https://cache.numtide.com?priority=20"
-      # "https://cache.flakehub.com?priority=20"
-      "https://cache.nixos-cuda.org?priority=10"
-      #"https://attic.xuyh0120.win/lantian"
-      "https://install.determinate.systems"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "volodiapg.cachix.org-1:XcJQeUW+7kWbHEqwzFbwIJ/fLix3mddEYa/kw8XXoRI="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      # "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
-      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-      #"lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
-      "determinate.systems:2f5mBvfSEjPpdnsbvY+JnsrWvSAUVM+HxFpYr0WXB44="
     ];
   };
 
@@ -147,29 +135,20 @@
       # hand-built instances below cannot drift apart.
       nixpkgsConfig = import ./lib/nixpkgs-config.nix;
 
-      pkgsUnstableBySystem = forAllSystems (
-        system:
-        import nixpkgs-unstable {
-          inherit system;
-          config = nixpkgsConfig;
-        }
-      );
-
-      # The repo's own overlay: in-repo packages (packages/), plus selected
-      # attributes pulled forward from the newer nixpkgs. See overlays/default.nix.
+      # The repo's own overlay: in-repo packages (packages/), plus the coding
+      # agents from nixpkgs-unstable. See overlays/default.nix.
       mkOverlay =
         system:
         import ./overlays/default.nix {
           inherit flake;
-          pkgs-unstable = pkgsUnstableBySystem.${system};
-          pkgs-agents = import inputs.nixpkgs-agents {
+          pkgs-unstable = import nixpkgs-unstable {
             inherit system;
             config = nixpkgsConfig;
           };
         };
 
-      # Stable nixpkgs with the repo overlay applied, used by Home Manager and
-      # by the `packages` output.
+      # nixpkgs with the repo overlay applied, used by Home Manager and by the
+      # per-system outputs.
       pkgsBySystem = forAllSystems (
         system:
         import nixpkgs {
@@ -208,9 +187,8 @@
           ];
         };
 
-      #   flake         : the attrset above (inputs, self, config.me);
-      #   pkgs-unstable : nixpkgs-unstable for this host's system;
-      #   overlay       : the repo overlay, applied by common-overlays.nix.
+      #   flake   : the attrset above (inputs, self, config.me);
+      #   overlay : the repo overlay, applied by common-overlays.nix.
       mkNixos =
         name:
         { system }:
@@ -221,7 +199,6 @@
           ];
           specialArgs = {
             inherit flake;
-            pkgs-unstable = pkgsUnstableBySystem.${system};
             overlay = mkOverlay system;
           };
         };
@@ -332,7 +309,7 @@
       );
 
       # `nix fmt` — same formatter the nixfmt pre-commit hook uses.
-      formatter = forAllSystems (system: pkgsUnstableBySystem.${system}.nixfmt-tree);
+      formatter = forAllSystems (system: pkgsBySystem.${system}.nixfmt-tree);
 
       # `nix flake check` — runs the hooks and evaluates the NixOS hosts.
       checks = forAllSystems (system: {
@@ -373,7 +350,7 @@
       devShells = forAllSystems (
         system:
         let
-          pkgs = pkgsUnstableBySystem.${system};
+          pkgs = pkgsBySystem.${system};
           check = preCommitShell.${system};
         in
         {

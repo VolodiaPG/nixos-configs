@@ -53,8 +53,11 @@ in
         enable = true;
         nssmdns4 = true;
         openFirewall = true;
-        publish.enable = true;
-        publish.userServices = true; # auto register mDNS records
+        settings.publish = {
+          disable-publishing = false;
+          disable-user-service-publishing = false; # auto register mDNS records
+          publish-addresses = true;
+        };
       };
 
       # Enable autodiscovery on Windows

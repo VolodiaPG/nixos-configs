@@ -86,8 +86,8 @@ repl drv="home-server":
 # closure, which drags in boot/initrd/activation-script derivations that are
 # never worth caching. nix-fast-build gives each package its own
 # nix-eval-jobs job, so --skip-cached skips (without downloading) anything
-# already sitting in a configured substituter (cache.nixos.org, the cuda
-# cache, volodiapg's own cachix, ...), and --cachix-cache streams only the
+# already sitting in a configured substituter (cache.nixos.org,
+# volodiapg's own cachix, ...), and --cachix-cache streams only the
 # packages it actually builds from source straight to volodiapg as they
 # finish — no separate "what did we build" bookkeeping/push step needed.
 ci host:

@@ -3,7 +3,7 @@
 # These modules belong to this host only. They come from the previous NixOS
 # setup and stay as they are, so that the deployed system does not change. The
 # modules in modules/home/ are for the hosts in configurations/home/.
-{ flake, pkgs-unstable, ... }:
+{ flake, ... }:
 let
   inherit (flake) inputs;
   inherit (inputs) self;
@@ -19,9 +19,7 @@ in
     useUserPackages = true;
 
     # Same arguments the NixOS modules get.
-    extraSpecialArgs = {
-      inherit flake pkgs-unstable;
-    };
+    extraSpecialArgs = { inherit flake; };
 
     users.${me.username} = {
       imports = [

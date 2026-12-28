@@ -41,31 +41,33 @@ in
 
   settings = {
     "$schema" = "https://opencode.ai/config.json";
-    autoupdate = false; # Nix updates OpenCode
+    update = "disable"; # Nix updates OpenCode
 
-    plugin = [
+    # Each one is a directory.
+    plugins = [
       # rtk shortens the output of shell commands.
-      "file://${pkgs.rtk.src}/hooks/opencode/rtk.ts"
+      "${pkgs.runCommandLocal "opencode-rtk" { } ''
+        install -D ${pkgs.rtk.src}/hooks/opencode/rtk.ts $out/index.ts
+      ''}"
       # This one adds the rules of the active caveman mode to each request.
-      "file://${caveman}/src/plugins/opencode"
+      "${caveman}/src/plugins/opencode"
       # This one checks the wording of Markdown files and of replies.
-      [
-        "file://${./opencode-simple-english.js}"
-        { script = "${simple-english}/src/hooks/lint_hook.py"; }
-      ]
+      {
+        package = "${./opencode-simple-english}";
+        options.script = "${simple-english}/src/hooks/lint_hook.py";
+      }
     ];
 
-    mcp.codegraph = {
+    mcp.servers.codegraph = {
       type = "local";
       command = [
         (lib.getExe pkgs.codegraph)
         "serve"
         "--mcp"
       ];
-      enabled = true;
     };
 
-    skills.paths = [
+    skills = [
       "${caveman}/skills"
       "${simple-english}/skills"
     ]
@@ -78,7 +80,7 @@ in
     # If not portable, this file is ~/.config/opencode/AGENTS.md.
     ++ lib.optional config.portable "${../dotfiles/claude/CLAUDE.md}";
 
-    command =
+    commands =
       lib.genAttrs
         [
           "caveman"
@@ -101,7 +103,7 @@ in
           }
         );
 
-    agent =
+    agents =
       lib.genAttrs
         [
           "cavecrew-builder"
@@ -116,7 +118,7 @@ in
           {
             inherit (file) description;
             mode = "subagent";
-            prompt = file.body;
+            system = file.body;
           }
         );
   };
