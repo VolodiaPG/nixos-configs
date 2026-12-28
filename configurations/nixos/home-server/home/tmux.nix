@@ -19,7 +19,6 @@ in
       historyLimit = 10000;
       keyMode = "vi";
       prefix = "C-a";
-      # default-terminal = "screen-256color";
 
       extraConfig = ''
         # Enable true color support

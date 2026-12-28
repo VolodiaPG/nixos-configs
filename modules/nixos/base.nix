@@ -42,7 +42,6 @@ in
       loader.grub = {
         configurationLimit = 10;
         useOSProber = true;
-        # copyKernels = true;
       };
       kernel.sysctl = {
         "kernel.threads-max" = lib.mkDefault 2000000;
@@ -129,20 +128,7 @@ in
       pkgs.jq
     ];
 
-    security = {
-      # sudo.extraRules = [
-      #   {
-      #     users = [ me.username ];
-      #     commands = [
-      #       {
-      #         command = "ALL";
-      #         options = [ "NOPASSWD" ];
-      #       }
-      #     ];
-      #   }
-      # ];
-      sudo.execWheelOnly = lib.mkForce false;
-    };
+    security.sudo.execWheelOnly = lib.mkForce false;
 
     users = {
       mutableUsers = false;

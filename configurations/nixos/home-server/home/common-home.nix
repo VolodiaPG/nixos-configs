@@ -49,31 +49,6 @@ in
         };
       };
       tmux.enable = true;
-      # starship = {
-      #   enable = true;
-      #   enableZshIntegration = true;
-      #   settings = {
-      #     add_newline = false;
-      #     format = lib.concatStrings [
-      #       "$directory"
-      #       "$git_branch"
-      #       "$git_status"
-      #       "$cmd_duration"
-      #       "$character"
-      #     ];
-      #
-      #     directory = {
-      #       format = "[$path]($style) ";
-      #     };
-      #
-      #     character = {
-      #       success_symbol = "[➜](green)";
-      #       error_symbol = "[➜](red)";
-      #     };
-      #
-      #     scan_timeout = 10;
-      #   };
-      # };
       keychain = {
         enable = true;
         enableZshIntegration = true;
@@ -84,17 +59,6 @@ in
     };
 
     services = {
-      # gpg-agent = {
-      #   enable = pkgs.stdenv.isLinux;
-      #   grabKeyboardAndMouse = false;
-      #   pinentry.package = pkgs.pinentry-tty;
-      #   extraConfig = ''
-      #     allow-loopback-pinentry
-      #   '';
-      #   enableSshSupport = true;
-      #   enableExtraSocket = true;
-      #   enableScDaemon = false;
-      # };
       ssh-agent.enable = true;
     };
 
