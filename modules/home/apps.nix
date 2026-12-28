@@ -1,5 +1,6 @@
-# Configuration of graphical programs. Ansible installs the programs: on Ubuntu,
-# a graphical program from Nix does not find the graphics driver.
+# Configuration of graphical programs. The programs themselves come from the
+# operating system: on Ubuntu, a graphical program from Nix does not find the
+# graphics driver.
 {
   config,
   lib,
@@ -8,7 +9,7 @@
   ...
 }:
 {
-  options.my.apps.enable = lib.mkEnableOption "the configuration of kitty, Rex and Zed, and the font defaults";
+  options.my.apps.enable = lib.mkEnableOption "the configuration of kitty, Rex, Zed and kanata, and the font defaults";
 
   config = lib.mkIf config.my.apps.enable {
     xdg.configFile = {
@@ -18,6 +19,10 @@
       "rex/init.lua".source = link "config/rex/init.lua";
       "zed/keymap.json".source = link "config/zed/keymap.json";
       "zed/settings.json".source = link "config/zed/settings.json";
+    }
+    # On macOS, Karabiner does this.
+    // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+      "kanata/kanata.lisp".source = link "config/kanata/kanata.lisp";
     };
   };
 }
