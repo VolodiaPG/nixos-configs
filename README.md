@@ -139,7 +139,7 @@ wrappers.claude.mcpConfig.example = {
 
 Pop Shell starts with tiling off. Press Super+Y to turn it on. GNOME remembers the choice.
 
-Ubuntu's dock stays on the left. To move or hide it, use the GNOME settings.
+Ubuntu's dock and desktop icons are off. To start a program, press Super and type its name.
 
 To add an extension, add it to the list in a host or profile file:
 

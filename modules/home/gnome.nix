@@ -23,9 +23,9 @@ in
     extensions = lib.mkOption {
       type = lib.types.listOf lib.types.package;
       description = ''
-        The extensions to install and enable, from `pkgs.gnomeExtensions`. The
-        ones that Ubuntu enables by itself (dock, app indicators) are not in
-        this list and stay enabled.
+        The extensions to install and enable, from `pkgs.gnomeExtensions`.
+        Ubuntu enables its own extensions, for example the app indicators.
+        They are not in this list.
       '';
     };
   };
@@ -52,8 +52,12 @@ in
       "org/gnome/shell" = {
         disable-user-extensions = false;
         enabled-extensions = map (extension: extension.extensionUuid) cfg.extensions;
-        # Ubuntu's own tiling, which Pop Shell replaces.
-        disabled-extensions = [ "tiling-assistant@ubuntu.com" ];
+        # Extensions that Ubuntu enables by itself.
+        disabled-extensions = [
+          "ding@rastersoft.com" # desktop icons
+          "tiling-assistant@ubuntu.com" # Pop Shell replaces it
+          "ubuntu-dock@ubuntu.com"
+        ];
       };
 
       "org/gnome/shell/extensions/just-perfection" = {
@@ -109,8 +113,6 @@ in
         toggle-quick-settings = [ ]; # <Super>s
       }
       // lib.removeAttrs (perWorkspace "switch-to-application" (_: [ ])) [ "switch-to-application-10" ];
-      # Ubuntu's dock also has <Super>1 to <Super>9.
-      "org/gnome/shell/extensions/dash-to-dock".hot-keys = false;
 
       "org/gnome/settings-daemon/plugins/media-keys" = {
         custom-keybindings = [
