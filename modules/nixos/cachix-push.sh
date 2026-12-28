@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Shared cachix push logic.
-#
-# Consumers:
-#   - modules/nixos/common-nix-settings.nix : nix post-build-hook, paths come in $OUT_PATHS
-#   - .github/workflows/deploy.yaml         : cache job, paths come from the built closure
+# Pushes new store paths to cachix. The post-build-hook in
+# common-nix-settings.nix runs it, with the paths in $OUT_PATHS.
 #
 # Environment:
 #   CACHIX_NAME       cache to push to                        (required)

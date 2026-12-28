@@ -21,11 +21,8 @@ let
   # post-build-hook: push freshly built paths to cachix, out of band so builds
   # are not blocked on the upload.
   #
-  # The filtering and pushing live in static/cachix-push.sh so the CI cache job
-  # (.github/workflows/deploy.yaml) pushes exactly the same way — IGNORE_PATTERNS
-  # and MAX_SIZE below must stay in sync with that workflow.
   # Adapted from https://github.com/ojsef39/nix-base/blob/2e89e31/nix/core.nix#L61
-  pushScript = ../../static/cachix-push.sh;
+  pushScript = ./cachix-push.sh;
 
   asyncScript = pkgs.writeShellScript "cachix-push" ''
     exec >>/var/log/nix-push-hook.log 2>&1
