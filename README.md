@@ -48,7 +48,7 @@ modules/nixos/          NixOS modules for it
 secrets/                agenix secrets for it
 overlays/, packages/    in-repo packages, and the coding agents from nixpkgs-unstable
 kubernetes/             manifests for the k3s workloads
-docs/                   runbook and references
+docs/                   runbook
 ```
 
 ## Profiles
@@ -258,4 +258,3 @@ just secret-new NAME.age  # create a new one
 ## Further reading
 
 - [`docs/runbook.md`](docs/runbook.md): manual recovery procedures.
-- [`docs/references.md`](docs/references.md): prior art and documentation links.
