@@ -19,26 +19,6 @@ in
   ];
 
   age.secrets = {
-    tailscale-authkey = {
-      file = ./tailscale-authkey.age;
-    }
-    // rootReadable;
-
-    rss-password = {
-      file = ./rss-password.age;
-    }
-    // rootReadable;
-
-    "ssh-remote-builder" = {
-      file = ./ssh-remote-builder.age;
-    }
-    // rootReadable;
-
-    "ssh-remote-builder-pub" = {
-      file = ./ssh-remote-builder-pub.age;
-    }
-    // rootReadable;
-
     samba-user-password = {
       file = ./samba-user-password.age;
     }

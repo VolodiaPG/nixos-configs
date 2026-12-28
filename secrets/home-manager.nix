@@ -8,20 +8,10 @@
   ];
 
   age.secrets = {
-    pythong5k = {
-      file = ./pythong5k.age;
-      mode = "400";
-      path = "${config.home.homeDirectory}/.python-grid5000.yaml";
-    };
     envvars = {
       file = ./envvars.age;
       mode = "400";
       path = "${config.home.homeDirectory}/.envvars.sh";
-    };
-    mail_inria_password = {
-      file = ./mail.inria.password.age;
-      mode = "0400";
-      path = "${config.home.homeDirectory}/.mail.inria.password.txt";
     };
   };
 }
