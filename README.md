@@ -161,7 +161,14 @@ T3 Code finds `claude` or `opencode` on PATH. To run the agent through caveman, 
 
 ### A host that used chezmoi
 
-The switch replaces the files that chezmoi wrote. When everything works, you can remove what is left. Programs from Nix come first on PATH, so these files do no harm, except `~/.local/bin/claude` on a host without Claude Code.
+Before the first switch, run these two commands. The first one removes Nix packages that Home Manager also installs, because the switch fails if both are there. The second one removes the hooks of caveman from `~/.claude/settings.json`. If a package or a hook does not exist, continue.
+
+```sh
+nix profile remove devenv nix-direnv nixd
+caveman disable claude
+```
+
+The switch replaces the files that chezmoi wrote. Move `~/.claude/skills/plain-user-text.backup` to another place, because Claude Code reads it as a second skill. When everything works, you can remove what is left. Programs from Nix come first on PATH, so these files do no harm, except `~/.local/bin/claude` on a host without Claude Code.
 
 ```sh
 find ~ -maxdepth 5 -name '*.backup' -not -path '*/Documents/*'   # look at these before you delete them
