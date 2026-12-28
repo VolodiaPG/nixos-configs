@@ -1,7 +1,0 @@
----
-# Work Linux hosts. They get only the shared lists in linux.yml. Put
-# work-only packages in the profile_* lists here (same format as
-# personal.yml).
-
-# Keep the SSH keys that someone else (for example IT) put on the host.
-ubuntu_ssh_keys_exclusive: false

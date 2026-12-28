@@ -3,11 +3,7 @@
 # (shortened to 10s right after a change is observed) to stay cheap when
 # called from a shell prompt/statusline on every render.
 #
-# Ported from packages/openrouter-credits (PLAN.MD task 4.1). Nix wrapped
-# this with `bash` + `coreutils` + `jq`; `curl` was pulled in transitively
-# via the wrapper's PATH. Resolve all of them from PATH instead — `date +%s`
-# is POSIX and behaves the same under GNU and BSD date, so no divergence
-# there.
+# `date +%s` behaves the same in GNU and BSD date.
 
 set -euo pipefail
 

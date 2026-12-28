@@ -1,3 +1,0 @@
----
-# msi: Ubuntu GNOME, NVIDIA, gaming. /Games lives on a physically separate
-# disk (LABEL=Games, mounted by roles/ubuntu).

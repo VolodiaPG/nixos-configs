@@ -1,4 +1,4 @@
-# MacBook. Homebrew and macOS settings: ansible/playbooks/macos.yml.
+# MacBook. Homebrew installs the graphical programs.
 {
   imports = [ ../../profiles/personal.nix ];
 

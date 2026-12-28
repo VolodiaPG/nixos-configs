@@ -15,7 +15,7 @@ in
     slicers.enable = on;
   };
 
-  # ansible/roles/freecad_mcp installs the FreeCAD side.
+  # FreeCAD also needs the addon from https://github.com/neka-nat/freecad-mcp.
   wrappers.claude.mcpConfig.freecad = {
     command = lib.getExe' pkgs.uv "uvx";
     args = [ "freecad-mcp" ];

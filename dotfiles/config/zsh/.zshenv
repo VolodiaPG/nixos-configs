@@ -21,7 +21,7 @@ export ELECTRON_OZONE_PLATFORM_HINT=auto
 # Session variables from Home Manager.
 [[ -f "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]] && . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 
-# Secrets. Ansible writes this file (roles/secrets).
+# Secrets. This file is not in the repository.
 [[ -f "$HOME/.envvars.sh" ]] && . "$HOME/.envvars.sh"
 
 # PATH, highest priority first. ~/.nix-profile comes first, so what this

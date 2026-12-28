@@ -1,5 +1,4 @@
-# Python, Go, Kubernetes, shell scripts and general DevOps. Ansible is not here:
-# it installs Nix, so it comes from the operating system.
+# Python, Go, Kubernetes, shell scripts and general DevOps.
 {
   config,
   lib,

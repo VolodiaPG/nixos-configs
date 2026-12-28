@@ -4,7 +4,6 @@ My computers, in one repository:
 
 - [Home Manager](https://nix-community.github.io/home-manager/) sets up my user account on Ubuntu and macOS: the shell, the editor, the command line tools, the coding agents and GNOME. Nix does not manage the operating system there.
 - [nix-wrapper-modules](https://nix-community.github.io/nix-wrapper-modules/) packs the large programs together with their configuration, so they also run on a computer that is not mine.
-- Ansible ([`ansible/`](ansible/README.md)) sets up what needs root on Ubuntu and macOS: drivers, services and graphical programs.
 - `home-server` is a full NixOS host.
 
 ## Use it on any computer
@@ -23,9 +22,9 @@ nix run github:volodiapg/nixos-configs#opencode
 
 | Host | System | Setup | Profiles |
 | --- | --- | --- | --- |
-| `msi` | Ubuntu GNOME | Home Manager and Ansible | `personal`, `gnome` |
-| `work` | Ubuntu GNOME | Home Manager and Ansible | `work`, `gnome` |
-| `macbook` | macOS | Home Manager and Ansible | `personal` |
+| `msi` | Ubuntu GNOME | Home Manager | `personal`, `gnome` |
+| `work` | Ubuntu GNOME | Home Manager | `work`, `gnome` |
+| `macbook` | macOS | Home Manager | `personal` |
 | `home-server` | NixOS | Headless laptop: NAS, k3s, restic backups | |
 | `installer` | NixOS | Bootable installer ISO | |
 
@@ -49,9 +48,8 @@ configurations/nixos/   home-server and the installer ISO
 modules/nixos/          NixOS modules for them
 secrets/                agenix secrets for them
 overlays/, packages/    in-repo packages, and the coding agents from nixpkgs-unstable
-ansible/                system setup of the Ubuntu and macOS hosts
 kubernetes/             manifests for the k3s workloads
-docs/                   runbook, references and the notes of past migrations
+docs/                   runbook and references
 ```
 
 ## Profiles
@@ -96,7 +94,7 @@ These files stay on the host and are not in this repository, which is public:
 | `~/.config/git/local` | Git settings of one host, such as the work email and signing key |
 | `~/.ssh/config.d/*.conf` | SSH hosts of one host |
 | `~/.config/opencode/opencode.json` | OpenCode models and keys. OpenCode merges it with `wrappers/opencode.nix`. |
-| `~/.envvars.sh` | Secret environment variables. Ansible writes it. |
+| `~/.envvars.sh` | Secret environment variables. zsh reads it. |
 
 ## Wrappers
 
@@ -112,7 +110,15 @@ wrappers.claude.mcpConfig.example = {
 
 ## Install a host
 
-1. Set up the operating system with Ansible ([`ansible/README.md`](ansible/README.md)). This also installs Nix. On a computer without Ansible, install [Determinate Nix](https://docs.determinate.systems/) by hand.
+1. Prepare the operating system.
+   - Install [Determinate Nix](https://docs.determinate.systems/).
+   - On Ubuntu, install Git and zsh, and make zsh your login shell:
+
+     ```sh
+     sudo apt install git zsh
+     chsh -s /usr/bin/zsh
+     ```
+
 2. For a new host, add it to `homeHosts` in `flake.nix` and create `configurations/home/<host>.nix`. If the user name is not `volodia`, set `home.username` in that file.
 3. Clone the repository on the host:
 
@@ -162,24 +168,9 @@ To add a plugin, add it in two places: `dotfiles/claude/settings.json` for Claud
 
 T3 Code finds `claude` or `opencode` on PATH. To run the agent through caveman, set the binary path of the provider to `claude-custom` or `opencode-custom` in the settings of T3 Code. The first time, start that command in a terminal: caveman then downloads its programs.
 
-### A host that used chezmoi
+### What Home Manager does not set up
 
-Before the first switch, run these two commands. The first one removes Nix packages that Home Manager also installs, because the switch fails if both are there. The second one removes the hooks of caveman from `~/.claude/settings.json`. If a package or a hook does not exist, continue.
-
-```sh
-nix profile remove devenv nix-direnv nixd
-caveman disable claude
-```
-
-The switch replaces the files that chezmoi wrote. Move `~/.claude/skills/plain-user-text.backup` to another place, because Claude Code reads it as a second skill. When everything works, you can remove what is left. Programs from Nix come first on PATH, so these files do no harm, except `~/.local/bin/claude` on a host without Claude Code.
-
-```sh
-find ~ -maxdepth 5 -name '*.backup' -not -path '*/Documents/*'   # look at these before you delete them
-rm -r ~/.config/chezmoi ~/.config/zsh ~/.config/tmux/plugins
-rm ~/.local/bin/{chezmoi,claude,openrouter-credits,tmux-session-color}
-```
-
-On Ubuntu, Ansible does not remove the packages that are no longer in its lists. Remove them with `apt` and `npm` if you want. `/usr/bin/claude-custom` and `/usr/bin/opencode-custom` are also from an earlier version.
+These parts need root, so you install them by hand: graphical programs, drivers, Docker, the SSH server, and kanata with its access to `/dev/uinput`. Commit `5c6cf7e` is the last one that has Ansible roles for them, in `ansible/`. You can use them as a source for [system-manager](https://github.com/numtide/system-manager).
 
 ## Everyday commands
 
@@ -236,12 +227,11 @@ just secret-edit          # pick one from a menu and edit it
 just secret-new NAME.age  # create a new one
 ```
 
-The Ansible hosts use ansible-vault. A few files are encrypted in the tree with [transcrypt](https://github.com/elasticdog/transcrypt): see `.gitattributes` and the transcrypt pre-commit hook.
+A few files are encrypted in the tree with [transcrypt](https://github.com/elasticdog/transcrypt): see `.gitattributes` and the transcrypt pre-commit hook.
 
 ## CI
 
 - `deploy.yaml`: on a push to `main`, deploy `home-server`, and push the packages of `msi` and `home-server` to cachix.
-- `ansible.yaml`: lint the playbooks.
 - `installer-iso.yaml`: build the installer ISO.
 
 GitHub does not run the workflows in `.github/workflows-disabled/`.

@@ -1,5 +1,5 @@
-# Only the configuration. mpv comes from SVP on Linux (ansible/roles/svp) and
-# from Homebrew on macOS.
+# Only the configuration. mpv comes from SVP on Linux and from
+# Homebrew on macOS.
 {
   config,
   lib,
