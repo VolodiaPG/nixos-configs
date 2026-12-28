@@ -255,8 +255,6 @@ just secret-new NAME.age  # create a new one
 
 - `deploy.yaml`: on a push to `main`, deploy `home-server`, and push the packages of `msi` and `home-server` to cachix.
 
-GitHub does not run the workflows in `.github/workflows-disabled/`.
-
 ## Further reading
 
 - [`docs/runbook.md`](docs/runbook.md): manual recovery procedures.
