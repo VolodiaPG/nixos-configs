@@ -225,30 +225,13 @@
         stylua.enable = true;
       };
 
-      mkPreCommit =
-        system: hooks:
+      # `nix flake check` runs these, and the dev shell installs them as Git hooks.
+      preCommitCheck = forAllSystems (
+        system:
         inputs.git-hooks.lib.${system}.run {
           src = ./.;
-          inherit hooks;
-        };
-
-      # What `nix flake check` runs.
-      preCommitCheck = forAllSystems (system: mkPreCommit system lintHooks);
-
-      # What the dev shell installs as the actual git hook. `transcrypt` shells
-      # out to .git/crypt/transcrypt, which only exists in a real checkout, so it
-      # cannot be part of `checks` above.
-      preCommitShell = forAllSystems (
-        system:
-        mkPreCommit system (
-          lintHooks
-          // {
-            transcrypt = {
-              enable = true;
-              entry = "./transcrypt-hook.sh";
-            };
-          }
-        )
+          hooks = lintHooks;
+        }
       );
     in
     {
@@ -351,7 +334,7 @@
         system:
         let
           pkgs = pkgsBySystem.${system};
-          check = preCommitShell.${system};
+          check = preCommitCheck.${system};
         in
         {
           # Minimal shell for CI: everything `just deploy`/`just ci` needs,
@@ -382,7 +365,6 @@
               pkgs.prek
               pkgs.nvd
               pkgs.gum
-              pkgs.transcrypt
               pkgs.rsync
               pkgs.openssl
               pkgs.kubectl

@@ -227,8 +227,6 @@ just secret-edit          # pick one from a menu and edit it
 just secret-new NAME.age  # create a new one
 ```
 
-A few files are encrypted in the tree with [transcrypt](https://github.com/elasticdog/transcrypt): see `.gitattributes` and the transcrypt pre-commit hook.
-
 ## CI
 
 - `deploy.yaml`: on a push to `main`, deploy `home-server`, and push the packages of `msi` and `home-server` to cachix.
