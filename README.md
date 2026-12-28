@@ -211,7 +211,7 @@ Every module receives two extra arguments from `flake.nix`:
 The Home Manager modules of this host are in `configurations/nixos/home-server/home/`. They are separate from `modules/home/`.
 
 ```sh
-just option home-server my.impermanence.fsType   # print one evaluated option
+just option home-server my.backup.paths          # print one evaluated option
 just repl home-server                            # nix repl with config, options and pkgs
 just trace home-server                           # evaluate with a full stack trace
 ```

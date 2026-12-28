@@ -38,7 +38,6 @@ in
     impermanence = {
       enable = true;
       rootVolume = "/dev/sda3";
-      disko = true;
     };
     networking.enable = true;
     vpn.enable = true;

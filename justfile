@@ -72,7 +72,7 @@ eval-all:
 trace drv="home-server":
     nix eval --show-trace --raw .#nixosConfigurations.{{ drv }}.config.system.build.toplevel.drvPath
 
-# Print one evaluated option, e.g. `just option home-server my.impermanence.fsType`
+# Print one evaluated option, e.g. `just option home-server my.backup.paths`
 option drv path:
     nix eval --json .#nixosConfigurations.{{ drv }}.config.{{ path }}
 
