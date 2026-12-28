@@ -67,7 +67,7 @@ in
       homeDirectory = flake.config.me.homeDirectory pkgs.stdenv;
       file = {
         ".ssh/config" = {
-          text = builtins.readFile (flake.self + "/static/config.ssh");
+          text = builtins.readFile (flake.self + "/dotfiles/ssh/config");
           force = true;
         };
         ".ssh/authorized_keys" = {
