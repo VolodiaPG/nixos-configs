@@ -106,6 +106,8 @@ in
         "org.keepassxc.KeePassXC.desktop:5"
       ];
 
+      "org/gnome/desktop/peripherals/touchpad".accel-profile = "adaptive";
+
       # Shortcuts ---------------------------------------------------------------
       # Pop Shell uses Super with the arrows, h, j, k, l, m, o, s, y, g, q, / and
       # Return. Everything of GNOME on these keys is off.
