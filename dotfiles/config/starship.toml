@@ -1,6 +1,7 @@
 # The colors are the ones of the terminal, so they follow its light or dark theme.
 add_newline = false
-format = "$directory$git_branch$git_status$kubernetes$cmd_duration$character"
+format = "$username$hostname$directory$git_branch$git_commit$git_state$git_status$nix_shell$kubernetes$jobs$cmd_duration$status$character"
+right_format = "$time"
 scan_timeout = 10
 
 [character]
@@ -10,11 +11,30 @@ success_symbol = "[➜](green)"
 [directory]
 format = "[$path]($style) "
 
+# The user and the host show only over SSH. The user also shows for root.
+[username]
+format = "[$user]($style) "
+
+[hostname]
+format = "[@$hostname]($style) "
+
+# The exit code of a command that failed
+[status]
+disabled = false
+format = "[$status( $signal_name)]($style) "
+
+[time]
+disabled = false
+format = "[$time](dimmed)"
+
+[nix_shell]
+format = "[❄️ $name]($style) "
+
 [kubernetes]
 disabled = false
 symbol = "⛵ "
 style = "cyan"
-format = 'on [$symbol($user on )($cluster in )$context \($namespace\)]($style) '
+format = '[$symbol$context( \($namespace\))]($style) '
 contexts = [
     { context_pattern = "dhairi", style = "green", symbol = "💔 " },
     { context_pattern = "dhairt", style = "blue", symbol = "✈️ " },
