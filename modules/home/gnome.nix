@@ -47,6 +47,8 @@ in
 
   config = lib.mkIf cfg.enable {
     my.gnome.extensions = [
+      # Each release supports one version of GNOME. Ubuntu 26.04 has GNOME 50.
+      pkgs.gnome50Extensions."auto-move-windows@gnome-shell-extensions.gcampax.github.com"
       pkgs.gnomeExtensions.just-perfection
       pkgs.gnomeExtensions.pop-shell
       pkgs.gnomeExtensions.workspaces-indicator-by-open-apps
@@ -91,6 +93,18 @@ in
 
       # It also hides the workspace indicator of GNOME.
       "org/gnome/shell/extensions/workspaces-indicator-by-open-apps".position-in-panel = "CENTER";
+
+      # The workspace of each program. A program that is not installed has no effect.
+      "org/gnome/shell/extensions/auto-move-windows".application-list = [
+        "brave-origin.desktop:1" # from Nix
+        "com.brave.Origin.desktop:1" # the second name of the same program
+        "com.brave.Browser.desktop:1" # from Flathub
+        "dev.shuv.rex-rune.desktop:2"
+        "kitty.desktop:2"
+        "t3code.desktop:4"
+        "com.bitwarden.desktop.desktop:5" # from Flathub
+        "org.keepassxc.KeePassXC.desktop:5"
+      ];
 
       # Shortcuts ---------------------------------------------------------------
       # Pop Shell uses Super with the arrows, h, j, k, l, m, o, s, y, g, q, / and

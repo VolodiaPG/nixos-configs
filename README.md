@@ -184,6 +184,13 @@ my.gnome.extensions = [ pkgs.gnomeExtensions.vitals ];
 
 Home Manager owns the list of enabled extensions, so it turns off an extension that you enabled by hand.
 
+The browser opens on workspace 1, the terminals on 2, T3 Code on 4, and the password manager on 5. This applies to every new window, not only at login. The list is `application-list` in `modules/home/gnome.nix`. It needs the name of the desktop file, which depends on how you installed the program. To find the name, look in these directories:
+
+- `/usr/share/applications`
+- `/var/lib/flatpak/exports/share/applications`
+- `/var/lib/snapd/desktop/applications`
+- `~/.local/share/applications`
+
 ### Plugins of the coding agents
 
 Claude Code and OpenCode have the same plugins: rtk, codegraph, caveman and simple-english. They also read the same instructions, from `dotfiles/claude/CLAUDE.md`.
