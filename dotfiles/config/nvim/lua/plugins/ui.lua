@@ -6,7 +6,8 @@ return {
     priority = 1000,
     after = function(_)
       require('catppuccin').setup {
-        flavour = 'mocha',
+        -- Neovim sets 'background' from the terminal, and again when it changes.
+        flavour = 'auto',
         background = {
           light = 'latte',
           dark = 'mocha',
@@ -38,52 +39,50 @@ return {
       }
       vim.cmd.colorscheme 'catppuccin'
 
-      local C = require('catppuccin.palettes').get_palette()
+      -- Names of colors in the palette
       local mode_colors = {
-        ['n'] = { 'NORMAL', C.blue },
-        ['no'] = { 'N-PENDING', C.blue },
-        ['i'] = { 'INSERT', C.green },
-        ['ic'] = { 'INSERT', C.green },
-        ['t'] = { 'TERMINAL', C.green },
-        ['v'] = { 'VISUAL', C.mauve },
-        ['V'] = { 'V-LINE', C.mauve },
-        ['\22'] = { 'V-BLOCK', C.flamingo },
-        ['R'] = { 'REPLACE', C.maroon },
-        ['Rv'] = { 'V-REPLACE', C.maroon },
-        ['s'] = { 'SELECT', C.maroon },
-        ['S'] = { 'S-LINE', C.maroon },
-        ['\19'] = { 'S-BLOCK', C.maroon },
-        ['c'] = { 'COMMAND', C.peach },
-        ['cv'] = { 'COMMAND', C.peach },
-        ['ce'] = { 'COMMAND', C.peach },
-        ['r'] = { 'PROMPT', C.teal },
-        ['rm'] = { 'MORE', C.teal },
-        ['r?'] = { 'CONFIRM', C.mauve },
-        ['!'] = { 'SHELL', C.green },
+        ['n'] = { 'NORMAL', 'blue' },
+        ['no'] = { 'N-PENDING', 'blue' },
+        ['i'] = { 'INSERT', 'green' },
+        ['ic'] = { 'INSERT', 'green' },
+        ['t'] = { 'TERMINAL', 'green' },
+        ['v'] = { 'VISUAL', 'mauve' },
+        ['V'] = { 'V-LINE', 'mauve' },
+        ['\22'] = { 'V-BLOCK', 'flamingo' },
+        ['R'] = { 'REPLACE', 'maroon' },
+        ['Rv'] = { 'V-REPLACE', 'maroon' },
+        ['s'] = { 'SELECT', 'maroon' },
+        ['S'] = { 'S-LINE', 'maroon' },
+        ['\19'] = { 'S-BLOCK', 'maroon' },
+        ['c'] = { 'COMMAND', 'peach' },
+        ['cv'] = { 'COMMAND', 'peach' },
+        ['ce'] = { 'COMMAND', 'peach' },
+        ['r'] = { 'PROMPT', 'teal' },
+        ['rm'] = { 'MORE', 'teal' },
+        ['r?'] = { 'CONFIRM', 'mauve' },
+        ['!'] = { 'SHELL', 'green' },
       }
 
-      local function dim_color(hex_color, dim_factor)
-        hex_color = hex_color:gsub('^#', '')
-        local r = tonumber(hex_color:sub(1, 2), 16)
-        local g = tonumber(hex_color:sub(3, 4), 16)
-        local b = tonumber(hex_color:sub(5, 6), 16)
-        r = math.floor(r * dim_factor)
-        g = math.floor(g * dim_factor)
-        b = math.floor(b * dim_factor)
-        return string.format('#%02x%02x%02x', r, g, b)
+      -- Mix a color with the background color.
+      local function dim_color(hex_color, background, factor)
+        local function channel(i)
+          local color = tonumber(hex_color:sub(i, i + 1), 16)
+          local base = tonumber(background:sub(i, i + 1), 16)
+          return math.floor(color * factor + base * (1 - factor))
+        end
+        return string.format('#%02x%02x%02x', channel(2), channel(4), channel(6))
       end
 
       local function set_line_nr_color()
-        local mode = vim.api.nvim_get_mode().mode
-        local mode_info = mode_colors[mode]
-        local mode_color = mode_info and mode_info[2] or C.text
-        local dimmed = dim_color(mode_color, 0.65)
+        local C = require('catppuccin.palettes').get_palette()
+        local mode_info = mode_colors[vim.api.nvim_get_mode().mode]
+        local mode_color = C[mode_info and mode_info[2] or 'text']
         vim.api.nvim_set_hl(0, 'CursorLineNr', { fg = mode_color, bold = true })
-        vim.api.nvim_set_hl(0, 'LineNr', { fg = dimmed })
+        vim.api.nvim_set_hl(0, 'LineNr', { fg = dim_color(mode_color, C.base, 0.65) })
       end
 
       vim.api.nvim_create_augroup('ModeChangeLineNr', { clear = true })
-      vim.api.nvim_create_autocmd('ModeChanged', {
+      vim.api.nvim_create_autocmd({ 'ModeChanged', 'ColorScheme' }, {
         group = 'ModeChangeLineNr',
         callback = set_line_nr_color,
       })
@@ -98,6 +97,22 @@ return {
       vim.cmd.packadd 'staline.nvim'
     end,
     after = function(_)
+      local function set_mode_colors()
+        local light = vim.o.background == 'light'
+        local visual = light and '#8839ef' or '#c678dd'
+        local colors = require('staline.config').mode_colors
+        colors.n = light and '#1e66f5' or '#38b1f0'
+        colors.i = light and '#40a02b' or '#9ece6a'
+        colors.c = light and '#fe640b' or '#e27d60'
+        colors.v = visual
+        colors.V = visual
+      end
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        group = vim.api.nvim_create_augroup('StalineModeColors', { clear = true }),
+        callback = set_mode_colors,
+      })
+      set_mode_colors()
+
       require('staline').setup {
         sections = {
           left = {
@@ -117,13 +132,6 @@ return {
             ' ',
             'line_column',
           },
-        },
-        mode_colors = {
-          n = '#38b1f0',
-          i = '#9ece6a',
-          c = '#e27d60',
-          v = '#c678dd',
-          V = '#c678dd',
         },
         defaults = {
           true_colors = true,

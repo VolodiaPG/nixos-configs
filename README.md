@@ -96,6 +96,14 @@ These files stay on the host and are not in this repository, which is public:
 | `~/.config/opencode/opencode.json` | OpenCode models and keys. OpenCode merges it with `wrappers/opencode.nix`. |
 | `~/.envvars.sh` | Secret environment variables. zsh reads it. |
 
+## Light and dark
+
+The programs follow the light or dark setting of macOS and GNOME, with Catppuccin Latte or Mocha. kitty and Zed read the setting from the system. The programs in the terminal follow the terminal:
+
+- tmux and Neovim change when the terminal reports a change.
+- The prompt uses the colors of the terminal.
+- fzf, glow, gh and difftastic get their colors from [`35-theme.zsh`](dotfiles/config/zsh/35-theme.zsh), which asks the terminal at each prompt. So after a change, they are right from the next prompt.
+
 ## Variables
 
 [`config.nix`](config.nix) has my variables: the user name, the name and email for Git, the SSH key, the proxy and the caches. Every module reads them from there, as `flake.config.me`.
