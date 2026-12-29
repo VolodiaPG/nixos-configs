@@ -70,7 +70,7 @@ A profile turns modules on. A host selects its profiles and can change the resul
 | --- | --- |
 | `base` | zsh, tmux, Neovim, Git, SSH, and tools for Python, Go, Kubernetes and shell scripts. The next two import it. |
 | `personal` | Claude Code, caveman, and the mpv and 3D printing settings |
-| `work` | OpenCode and caveman |
+| `work` | OpenCode, caveman, Brave Origin and topgrade |
 | `gnome` | Pop Shell, the panel at the bottom, shortcuts, and the settings of Zed, kitty, Rex and kanata |
 
 To add a module, create `modules/home/<name>.nix` with a `my.<name>.enable` option, add it to the imports in `modules/home/default.nix`, and turn it on in a profile.
@@ -90,10 +90,36 @@ These files stay on the host and are not in this repository, which is public:
 
 | File | Content |
 | --- | --- |
-| `~/.config/git/local` | Git settings of one host, such as the work email and signing key |
+| `~/.config/nixos-configs/local.nix` | [Variables](#variables) of one host, such as the work email and the proxy |
+| `~/.config/git/local` | Other Git settings of one host |
 | `~/.ssh/config.d/*.conf` | SSH hosts of one host |
 | `~/.config/opencode/opencode.json` | OpenCode models and keys. OpenCode merges it with `wrappers/opencode.nix`. |
 | `~/.envvars.sh` | Secret environment variables. zsh reads it. |
+
+## Variables
+
+[`config.nix`](config.nix) has my variables: the user name, the name and email for Git, the SSH key, the proxy and the caches. Every module reads them from there, as `flake.config.me`.
+
+A host can replace any of them in one file that is not in this repository, `~/.config/nixos-configs/local.nix`. A work host needs it:
+
+```nix
+{
+  username = "me";
+  name = "My Name";
+  email = "me@work.example";
+  sshKey = "id_ecdsa";
+  proxy = {
+    url = "http://proxy.example:3128";
+    noProxy = [
+      "localhost"
+      "127.0.0.1"
+      ".example"
+    ];
+  };
+}
+```
+
+After a change, run `just home <host>`. Nix reads this file only with `--impure`, which `just home` and `just home-build` pass.
 
 ## Wrappers
 
@@ -110,6 +136,7 @@ wrappers.claude.mcpConfig.example = {
 ## Install a host
 
 1. Prepare the operating system.
+   - If the host is behind a proxy, set up the [proxy](#proxy) first.
    - Install [Determinate Nix](https://docs.determinate.systems/).
    - On Ubuntu, install Git and zsh, and make zsh your login shell:
 
@@ -118,7 +145,7 @@ wrappers.claude.mcpConfig.example = {
      chsh -s /usr/bin/zsh
      ```
 
-2. For a new host, add it to `homeHosts` in `flake.nix` and create `configurations/home/<host>.nix`. If the user name is not `volodia`, set `home.username` in that file.
+2. For a new host, add it to `homeHosts` in `flake.nix` and create `configurations/home/<host>.nix`. If the variables of the host are different, for example the user name, create its [`local.nix`](#variables).
 3. Clone the repository on the host:
 
    ```sh
@@ -129,19 +156,11 @@ wrappers.claude.mcpConfig.example = {
 4. Activate the configuration. A file that is in the way is renamed to `<file>.backup`:
 
    ```sh
-   nix run .#home-manager -- switch --flake .#<host> -b backup
+   nix run .#home-manager -- switch --flake .#<host> --impure -b backup
    ```
 
-5. On a work host, create `~/.config/git/local` with your work identity:
-
-   ```ini
-   [user]
-     email = me@work.example
-     signingKey = ~/.ssh/id_work.pub
-   ```
-
-6. Log out and log in again. GNOME Shell only finds new extensions at login.
-7. Sign in to the coding agent: run `claude` once, or `opencode auth login`.
+5. Log out and log in again. GNOME Shell only finds new extensions at login.
+6. Sign in to the coding agent: run `claude` once, or `opencode auth login`.
 
 ### GNOME
 
@@ -167,9 +186,52 @@ To add a plugin, add it in two places: `dotfiles/claude/settings.json` for Claud
 
 T3 Code finds `claude` or `opencode` on PATH. To run the agent through caveman, set the binary path of the provider to `claude-custom` or `opencode-custom` in the settings of T3 Code. The first time, start that command in a terminal: caveman then downloads its programs.
 
+### Proxy
+
+The `proxy` [variable](#variables) sets the proxy for zsh, for the programs that start from the desktop, and for Brave Origin. After a change, run `just home <host>`, then log out and log in again.
+
+Two parts do not read it:
+
+- The terminal before the first activation. Set the proxy there by hand:
+
+  ```sh
+  export http_proxy=http://proxy.example:3128
+  export https_proxy=$http_proxy no_proxy=localhost,127.0.0.1,.example
+  ```
+
+- The Nix daemon, which is a system service. After you install Nix, run `sudo systemctl edit nix-daemon.service` and add the proxy:
+
+  ```ini
+  [Service]
+  Environment=http_proxy=http://proxy.example:3128
+  Environment=https_proxy=http://proxy.example:3128
+  Environment=no_proxy=localhost,127.0.0.1,.example
+  ```
+
+  Then run `sudo systemctl restart nix-daemon.service`.
+
+### Brave Origin
+
+On a host with `my.browser.enable`, Brave Origin comes from Nix. On Ubuntu, it needs two steps with root:
+
+1. Set up the graphics driver. `just home <host>` prints the command to run with `sudo`, and prints it again when the driver needs an update.
+2. Allow the sandbox of the browser. Ubuntu 24.04 and later block it for programs from Nix, and the browser then does not start:
+
+   ```sh
+   sudo tee /etc/apparmor.d/brave-origin-nix <<'EOF'
+   abi <abi/4.0>,
+   include <tunables/global>
+
+   profile brave-origin-nix /nix/store/*-brave-origin-*/opt/brave.com/brave-origin/brave flags=(unconfined) {
+     userns,
+   }
+   EOF
+   sudo apparmor_parser -r /etc/apparmor.d/brave-origin-nix
+   ```
+
 ### What Home Manager does not set up
 
-These parts need root, so you install them by hand: graphical programs, drivers, Docker, the SSH server, and kanata with its access to `/dev/uinput`. Commit `5c6cf7e` is the last one that has Ansible roles for them, in `ansible/`. You can use them as a source for [system-manager](https://github.com/numtide/system-manager).
+These parts need root, so you install them by hand: the other graphical programs, drivers, Docker, the SSH server, and kanata with its access to `/dev/uinput`. Commit `5c6cf7e` is the last one that has Ansible roles for them, in `ansible/`. You can use them as a source for [system-manager](https://github.com/numtide/system-manager).
 
 ## Everyday commands
 

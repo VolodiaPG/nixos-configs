@@ -6,13 +6,14 @@ _default:
 
 # --- Home Manager -----------------------------------------------------------
 
-# Build and activate a Home Manager host, e.g. `just home msi`
+# Build and activate a Home Manager host, e.g. `just home msi`. `--impure` is for
+# the variables of the host, see config.nix.
 home host:
-    nix run .#home-manager -- switch --flake .#{{ host }} -b backup
+    nix run .#home-manager -- switch --flake .#{{ host }} --impure -b backup
 
 # Build a Home Manager host into ./result, without activating it
 home-build host:
-    nom build .#homeConfigurations.{{ host }}.activationPackage
+    nom build --impure .#homeConfigurations.{{ host }}.activationPackage
 
 # --- NixOS ------------------------------------------------------------------
 

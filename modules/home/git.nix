@@ -5,8 +5,12 @@
   lib,
   pkgs,
   link,
+  flake,
   ...
 }:
+let
+  inherit (flake.config) me;
+in
 {
   options.my.git.enable = lib.mkEnableOption "the Git configuration and lazygit";
 
@@ -16,6 +20,14 @@
       pkgs.git-crypt
       pkgs.lazygit
     ];
-    xdg.configFile."git/config".source = link "config/git/config";
+    xdg.configFile = {
+      "git/config".source = link "config/git/config";
+      "git/identity".text = lib.generators.toGitINI {
+        user = {
+          inherit (me) name email;
+          signingKey = "~/.ssh/${me.sshKey}.pub";
+        };
+      };
+    };
   };
 }

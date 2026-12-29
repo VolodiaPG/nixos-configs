@@ -1,6 +1,6 @@
 # Configuration of graphical programs. The programs themselves come from the
 # operating system: on Ubuntu, a graphical program from Nix does not find the
-# graphics driver.
+# graphics driver. The browser is the exception, see browser.nix.
 {
   config,
   lib,

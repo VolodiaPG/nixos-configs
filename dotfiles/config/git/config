@@ -1,7 +1,6 @@
-[user]
-	name = "Volodia P.G."
-	email = "volodia.parol-guarino@proton.me"
-	signingKey = "~/.ssh/id_ed25519.pub"
+# The name, email and signing key come from config.nix (modules/home/git.nix).
+[include]
+	path = "~/.config/git/identity"
 
 [gpg]
 	format = "ssh"
@@ -27,8 +26,7 @@
 [alias]
 	lg = "log --color --graph --pretty=tformat:'%Cred%h%Creset -%C(auto)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit"
 
-# Values for one host only, for example the work email and signing key. This
-# file is not in the repository. It comes last, so it wins. Git ignores it if it
-# does not exist.
+# Other Git settings for one host only. This file is not in the repository. It
+# comes last, so it wins. Git ignores it if it does not exist.
 [include]
 	path = "~/.config/git/local"

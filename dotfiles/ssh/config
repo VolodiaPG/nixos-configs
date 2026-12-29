@@ -1,10 +1,9 @@
 # ssh takes the first value that it finds for each keyword, so a host-specific
-# file in ~/.ssh/config.d wins over this one.
+# file in ~/.ssh/config.d wins over this one. modules/home/ssh.nix adds the key.
 Include ~/.ssh/config.d/*.conf
 
 Host *
     AddKeysToAgent yes
-    IdentityFile ~/.ssh/id_ed25519
     ForwardAgent yes
     Compression yes
     IgnoreUnknown UseKeychain
