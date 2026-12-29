@@ -2,6 +2,7 @@
 # its PATH, and modules/home/shell.nix installs them.
 pkgs: [
   pkgs.bottom
+  pkgs.carapace # completions, see dotfiles/config/zsh/20-completion.zsh
   pkgs.direnv
   pkgs.fd
   pkgs.fzf

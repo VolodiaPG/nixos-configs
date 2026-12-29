@@ -11,8 +11,15 @@ success_symbol = "[➜](green)"
 format = "[$path]($style) "
 
 [kubernetes]
-format = "[$symbol$namespace]($style) "
 disabled = false
+symbol = "⛵ "
+style = "cyan"
+format = 'on [$symbol($user on )($cluster in )$context \($namespace\)]($style) '
+contexts = [
+    { context_pattern = "dhairi", style = "green", symbol = "💔 " },
+    { context_pattern = "dhairt", style = "blue", symbol = "✈️ " },
+    { context_pattern = "dhairv", style = "yellow", symbol = "⭐ " },
+]
 
 [palettes.catppuccin_mocha]
 base = "#1e1e2e"

@@ -8,6 +8,10 @@ alias journalctl-10min="journalctl --user -xe -b --since '10 min ago'"
 alias ll='ls -l'
 alias n='nvim'
 alias k='kubectl'
+alias kn='kubectl config set-context --current --namespace'
+# `k create deployment web --image=nginx $do` prints the YAML. It is an array,
+# because zsh does not split a string into separate arguments.
+do=(--dry-run=client -o yaml)
 
 # Memory and CPU per application, largest first.
 if [[ $OSTYPE == darwin* ]]; then

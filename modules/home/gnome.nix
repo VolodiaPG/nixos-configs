@@ -16,6 +16,21 @@ let
   perWorkspace =
     prefix: value:
     lib.listToAttrs (map (n: lib.nameValuePair "${prefix}-${toString n}" (value n)) workspaces);
+
+  # What the keys 1 to 9 and 0 type without Shift on a French keyboard. GNOME
+  # does not find <Super>1 there. On other keyboards these do nothing.
+  frenchDigits = [
+    "ampersand"
+    "eacute"
+    "quotedbl"
+    "apostrophe"
+    "parenleft"
+    "minus"
+    "egrave"
+    "underscore"
+    "ccedilla"
+    "agrave"
+  ];
 in
 {
   options.my.gnome = {
@@ -105,14 +120,20 @@ in
         unmaximize = [ ];
       }
       # <Super>1 to <Super>9, and <Super>0 for workspace 10
-      // perWorkspace "switch-to-workspace" (n: [ "<Super>${toString (lib.mod n 10)}" ]);
+      // perWorkspace "switch-to-workspace" (n: [
+        "<Super>${toString (lib.mod n 10)}"
+        "<Super>${lib.elemAt frenchDigits (n - 1)}"
+      ]);
 
       "org/gnome/shell/keybindings" = {
         toggle-message-tray = [ "<Super>v" ];
         toggle-overview = [ ];
         toggle-quick-settings = [ ]; # <Super>s
       }
-      // lib.removeAttrs (perWorkspace "switch-to-application" (_: [ ])) [ "switch-to-application-10" ];
+      // lib.removeAttrs (perWorkspace "switch-to-application" (_: [ ])) [ "switch-to-application-10" ]
+      // lib.removeAttrs (perWorkspace "open-new-window-application" (_: [ ])) [
+        "open-new-window-application-10"
+      ];
 
       "org/gnome/settings-daemon/plugins/media-keys" = {
         custom-keybindings = [
@@ -120,8 +141,14 @@ in
         ];
         email = [ "<Super>e" ];
         home = [ "<Super>f" ];
+        next = [ "<Control><Alt><Super>space" ];
+        play = [ "<Alt><Super>space" ];
+        previous = [ "<Shift><Alt><Super>space" ];
         rotate-video-lock-static = [ ]; # <Super>o
         screensaver = [ "<Super>Escape" ];
+        # The numeric keypad, so its - and + do not type any more.
+        volume-down = [ "KP_Subtract" ];
+        volume-up = [ "KP_Add" ];
         www = [ "<Super>b" ];
       };
       "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {

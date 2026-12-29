@@ -29,7 +29,7 @@ export ELECTRON_OZONE_PLATFORM_HINT=auto
 typeset -U path
 _dotfiles_path() {
   local dir
-  for dir in "$HOME/.cargo/bin" /opt/homebrew/bin /nix/var/nix/profiles/default/bin "$HOME/.local/bin" "$HOME/.nix-profile/bin"; do
+  for dir in "$HOME/.cargo/bin" "$HOME/go/bin" /opt/homebrew/bin /nix/var/nix/profiles/default/bin "$HOME/.local/bin" "$HOME/.nix-profile/bin"; do
     [[ -d $dir ]] && path=("$dir" $path)
   done
   # The portable shell's own programs win over everything.
