@@ -86,7 +86,7 @@ in
       "org/gnome/shell/extensions/pop-shell" = {
         active-hint = true;
         active-hint-border-radius = mkUint32 15;
-        mouse-cursor-follows-active-window = true;
+        mouse-cursor-follows-active-window = false; # the default is true
       };
 
       # It also hides the workspace indicator of GNOME.
