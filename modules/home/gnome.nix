@@ -49,6 +49,7 @@ in
     my.gnome.extensions = [
       pkgs.gnomeExtensions.just-perfection
       pkgs.gnomeExtensions.pop-shell
+      pkgs.gnomeExtensions.workspaces-indicator-by-open-apps
     ];
 
     # GNOME Shell always looks in this directory. ~/.nix-profile/share depends on
@@ -76,6 +77,8 @@ in
       };
 
       "org/gnome/shell/extensions/just-perfection" = {
+        clock-menu-position = 2; # left
+        clock-menu-position-offset = 0; # before everything else on the left
         top-panel-position = 1; # bottom
         support-notifier-type = 0;
       };
@@ -85,6 +88,9 @@ in
         active-hint-border-radius = mkUint32 15;
         mouse-cursor-follows-active-window = true;
       };
+
+      # It also hides the workspace indicator of GNOME.
+      "org/gnome/shell/extensions/workspaces-indicator-by-open-apps".position-in-panel = "CENTER";
 
       # Shortcuts ---------------------------------------------------------------
       # Pop Shell uses Super with the arrows, h, j, k, l, m, o, s, y, g, q, / and
