@@ -19,16 +19,11 @@ in
     browser.enable = on;
   };
 
-  # topgrade updates the rest of the computer. Nix updates what is in this
-  # repository.
-  programs.topgrade = {
-    enable = on;
-    settings.misc.disable = [
-      "claude_code"
-      "claude_code_plugins"
-      "containers"
-      "home_manager"
-      "nix"
-    ];
-  };
+  # On a work computer, topgrade leaves these alone.
+  programs.topgrade.settings.misc.disable = [
+    "claude_code"
+    "claude_code_plugins"
+    "containers"
+    "nix"
+  ];
 }

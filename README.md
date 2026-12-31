@@ -68,9 +68,9 @@ A profile turns modules on. A host selects its profiles and can change the resul
 
 | Profile | What it adds |
 | --- | --- |
-| `base` | zsh, tmux, Neovim, Git, SSH, and tools for Python, Go, Kubernetes and shell scripts. The next two import it. |
+| `base` | zsh, tmux, Neovim, Git, SSH, and tools for Python, Go, Kubernetes and shell scripts, and topgrade, which also pulls this repository and applies it. The next two import it. |
 | `personal` | Claude Code, caveman, and the mpv and 3D printing settings |
-| `work` | OpenCode, caveman, Brave Origin and topgrade |
+| `work` | OpenCode, caveman and Brave Origin |
 | `gnome` | Pop Shell, the panel at the bottom, shortcuts, and the settings of Zed, kitty, Rex and kanata |
 
 To add a module, create `modules/home/<name>.nix` with a `my.<name>.enable` option, add it to the imports in `modules/home/default.nix`, and turn it on in a profile.

@@ -14,5 +14,6 @@ in
     shell.enable = on;
     ssh.enable = on;
     tmux.enable = on;
+    topgrade.enable = on;
   };
 }

@@ -37,6 +37,7 @@ in
     ./slicers.nix
     ./ssh.nix
     ./tmux.nix
+    ./topgrade.nix
   ]
   # `wrappers.<name>`: the wrapped programs, with every option of their wrapper.
   ++ lib.mapAttrsToList (name: value: getInstallModule { inherit name value; }) (

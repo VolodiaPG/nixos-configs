@@ -179,7 +179,10 @@
         { system }:
         inputs.home-manager.lib.homeManagerConfiguration {
           pkgs = pkgsBySystem.${system};
-          extraSpecialArgs = { inherit flake; };
+          extraSpecialArgs = {
+            inherit flake;
+            host = name;
+          };
           modules = [
             self.homeModules.default
             ./configurations/home/${name}.nix
