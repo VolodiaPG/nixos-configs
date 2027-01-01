@@ -47,6 +47,8 @@
 
   runtimePkgs = [
     pkgs.codegraph
+    # The hooks of the plugins run `node`, and do nothing without it.
+    pkgs.nodejs
     pkgs.rtk
   ];
 }
