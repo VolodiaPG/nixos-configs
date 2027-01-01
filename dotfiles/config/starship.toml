@@ -1,8 +1,12 @@
 # The colors are the ones of the terminal, so they follow its light or dark theme.
-add_newline = false
-format = "$username$hostname$directory$git_branch$git_commit$git_state$git_status$nix_shell$kubernetes$jobs$cmd_duration$status$character"
-right_format = "$time"
+add_newline = true
+format = "$username$hostname$directory$git_branch$git_commit$git_state$git_status$nix_shell$kubernetes$jobs$cmd_duration$fill$time$line_break$status$character"
 scan_timeout = 10
+
+right_format = ""
+
+[fill]
+symbol = " "
 
 [character]
 error_symbol = "[➜](red)"
